@@ -1,0 +1,2767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ClosetAI — Personal Stylist</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #09090B;
+      --surface-dark: #121216;
+      --surface-elevated: #1A1A20;
+      --ink-light: #FAFAFA;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #050507;
+      color: var(--ink-light);
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .glass-header-dark {
+      background: rgba(9, 9, 11, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card-dark {
+      background: rgba(24, 24, 29, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .glass-pill-subtle {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .btn-gradient-luxe {
+      background: linear-gradient(135deg, #F59E0B 0%, #EA580C 48%, #9333EA 100%);
+      box-shadow: 0 10px 28px -4px rgba(234, 88, 12, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+    }
+
+    .btn-gradient-luxe:hover {
+      filter: brightness(1.07);
+    }
+
+    .chip-active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(234, 88, 12, 0.22), rgba(147, 51, 234, 0.22)) !important;
+      color: #FDE68A !important;
+      border-color: rgba(245, 158, 11, 0.75) !important;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.18);
+    }
+
+    .ambient-orb-amber {
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.26) 0%, rgba(234, 88, 12, 0.1) 45%, transparent 72%);
+    }
+
+    .ambient-orb-violet {
+      background: radial-gradient(circle, rgba(147, 51, 234, 0.26) 0%, rgba(192, 38, 211, 0.08) 45%, transparent 72%);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseGentle {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .animate-pulse-gentle {
+      animation: pulseGentle 1.6s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-start sm:py-4">
+
+  <!-- Mobile App Shell -->
+  <div id="app-shell" class="w-full max-w-md bg-[#09090B] min-h-screen sm:min-h-[850px] sm:rounded-[38px] sm:border sm:border-white/15 shadow-[0_25px_70px_rgba(0,0,0,0.9)] relative flex flex-col overflow-x-hidden pb-8">
+
+    <!-- Ambient Glows -->
+    <div class="pointer-events-none fixed sm:absolute -top-20 -right-16 w-72 h-72 rounded-full ambient-orb-amber blur-2xl z-0"></div>
+    <div class="pointer-events-none fixed sm:absolute top-64 -left-24 w-80 h-80 rounded-full ambient-orb-violet blur-3xl z-0"></div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] w-[90%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- ========================================== -->
+    <!-- HEADER                                     -->
+    <!-- ========================================== -->
+    <header class="sticky top-0 z-30 glass-header-dark px-5 pt-4 pb-3">
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" onclick="window.switchView('home')" class="flex items-center gap-2 text-left group">
+          <h1 class="font-serif-editorial text-2xl tracking-tight text-white font-semibold">
+            Closet<span class="italic bg-gradient-to-r from-amber-300 via-orange-400 to-purple-400 bg-clip-text text-transparent">AI</span>
+          </h1>
+          <span id="ai-mode-badge" class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-amber-300 border border-amber-400/25">
+            Stylist Local
+          </span>
+        </button>
+
+        <button type="button" onclick="window.openSettingsModal()" class="p-2.5 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-zinc-300 transition active:scale-95" title="Configurações e Perfil Visual">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Weather Selector -->
+      <div class="mt-2.5 flex items-center gap-2 bg-white/[0.04] border border-white/10 rounded-2xl px-3 py-1.5">
+        <span class="text-xs">🌤️</span>
+        <select id="weather-selector" onchange="window.handleWeatherChange(this.value)" class="w-full bg-transparent text-xs font-medium text-zinc-200 outline-none cursor-pointer truncate">
+          <option value="live" class="bg-zinc-900 text-amber-200">📍 Clima ao vivo (Open-Meteo automático)</option>
+          <option value="curitiba" selected class="bg-zinc-900 text-zinc-100">Curitiba • 16°C (Amplitude térmica / Risco de chuva)</option>
+          <option value="quente" class="bg-zinc-900 text-zinc-100">Dia Quente • 31°C Ensolarado</option>
+          <option value="frio" class="bg-zinc-900 text-zinc-100">Noite Fria • 12°C Vento leve</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- VIEW 0: TELA INICIAL (HOME)                -->
+    <!-- ========================================== -->
+    <main id="view-home" class="relative z-10 flex-1 px-5 pt-4 flex flex-col justify-between space-y-5 animate-fade-up">
+
+      <!-- Editorial Hero Card -->
+      <section class="relative rounded-[30px] overflow-hidden border border-white/15 bg-[#111115] shadow-2xl">
+        <div class="absolute inset-0 bg-gradient-to-br from-amber-500/25 via-orange-600/15 to-purple-700/30"></div>
+        <div class="absolute -bottom-10 -right-8 w-56 h-56 rounded-full bg-amber-500/25 blur-2xl"></div>
+        <div class="absolute -top-10 -left-8 w-48 h-48 rounded-full bg-purple-600/30 blur-2xl"></div>
+
+        <div class="relative h-64 w-full flex items-center justify-end overflow-hidden">
+          <svg viewBox="0 0 380 260" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="neonGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FDE68A" />
+                <stop offset="50%" stop-color="#F59E0B" />
+                <stop offset="100%" stop-color="#EA580C" />
+              </linearGradient>
+              <linearGradient id="neonViolet" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#9333EA" />
+                <stop offset="55%" stop-color="#EC4899" />
+                <stop offset="100%" stop-color="#F59E0B" />
+              </linearGradient>
+              <linearGradient id="editorialFade" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#09090B" stop-opacity="0.05" />
+                <stop offset="58%" stop-color="#09090B" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#09090B" stop-opacity="0.97" />
+              </linearGradient>
+              <radialGradient id="haloGlow" cx="72%" cy="42%" r="48%">
+                <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.45" />
+                <stop offset="55%" stop-color="#9333EA" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#09090B" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <rect width="380" height="260" fill="url(#haloGlow)" />
+            <path d="M 215 255 L 215 88 A 58 58 0 0 1 331 88 L 331 255" fill="none" stroke="url(#neonGold)" stroke-width="1.2" opacity="0.45" />
+            <path d="M 230 255 L 230 95 A 43 43 0 0 1 316 95 L 316 255" fill="none" stroke="url(#neonViolet)" stroke-width="1" opacity="0.35" />
+
+            <g transform="translate(185, 16)">
+              <ellipse cx="88" cy="30" rx="34" ry="7" transform="rotate(-10 88 30)" fill="none" stroke="url(#neonGold)" stroke-width="1.6" />
+              <path d="M 76 28 Q 88 12 100 26" fill="none" stroke="url(#neonGold)" stroke-width="1.6" />
+              <path d="M 83 36 Q 86 48 84 56 M 95 35 Q 93 47 96 56" fill="none" stroke="#FDE68A" stroke-width="1.4" opacity="0.85" />
+              <path d="M 46 68 Q 66 56 84 56 L 90 104 L 96 56 Q 114 56 134 68 L 148 134 L 130 140 L 120 88 L 124 225 L 56 225 L 60 88 L 50 140 L 32 134 Z" fill="rgba(24,24,29,0.72)" stroke="url(#neonGold)" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M 76 57 L 87 116 L 90 104 L 93 116 L 104 57" fill="none" stroke="url(#neonViolet)" stroke-width="1.6" />
+              <path d="M 60 124 Q 90 131 120 124" fill="none" stroke="url(#neonGold)" stroke-width="2.2" />
+              <rect x="85" y="121" width="10" height="8" rx="2" fill="#F59E0B" />
+              <line x1="90" y1="132" x2="90" y2="225" stroke="url(#neonGold)" stroke-width="1.2" opacity="0.7" />
+              <line x1="74" y1="136" x2="68" y2="222" stroke="url(#neonViolet)" stroke-width="1" opacity="0.55" />
+              <line x1="106" y1="136" x2="112" y2="222" stroke="url(#neonViolet)" stroke-width="1" opacity="0.55" />
+            </g>
+
+            <circle cx="52" cy="48" r="2" fill="#FDE68A" opacity="0.8" />
+            <circle cx="164" cy="36" r="1.5" fill="#F472B6" opacity="0.8" />
+            <circle cx="344" cy="54" r="2.2" fill="#F59E0B" opacity="0.85" />
+            <rect width="380" height="260" fill="url(#editorialFade)" />
+          </svg>
+
+          <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+            <span id="hero-weather-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[11px] font-medium text-amber-200">
+              <span>✨</span>
+              <span>Curitiba • 16°C • Ideal para camadas</span>
+            </span>
+          </div>
+
+          <div class="absolute bottom-4 left-4 right-4 space-y-1.5">
+            <p id="home-greeting-eyebrow" class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300/90">
+              Olá! • Consultoria de Estilo com IA
+            </p>
+            <h2 class="font-serif-editorial text-[26px] leading-[1.15] text-white font-semibold">
+              Seu guarda-roupa, <span class="italic font-normal text-amber-200">reinventado</span> todos os dias.
+            </h2>
+            <p id="home-greeting-sub" class="text-xs text-zinc-300/90 leading-relaxed max-w-[300px]">
+              Combinações visuais inteligentes usando as peças reais que você já tem, ajustadas ao clima e ao seu humor.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main CTA & Quick Occasions -->
+      <section class="space-y-3">
+        <button type="button" onclick="window.openStylistFlow()" class="w-full py-4 px-5 rounded-2xl btn-gradient-luxe text-white font-bold text-sm tracking-wide flex items-center justify-between transition active:scale-[0.98] group">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-black/25 flex items-center justify-center text-lg">✨</span>
+            <div class="text-left">
+              <span class="block text-sm font-bold leading-tight">Montar Look Agora</span>
+              <span class="block text-[11px] font-normal text-amber-100/90">Quiz rápido de 10s + sugestão visual</span>
+            </div>
+          </div>
+          <span class="text-lg group-hover:translate-x-1 transition-transform">→</span>
+        </button>
+
+        <button type="button" onclick="window.openStylistChat('')" class="w-full py-3 px-4 rounded-2xl glass-card-dark hover:border-purple-400/50 text-zinc-100 font-semibold text-xs flex items-center justify-between transition active:scale-[0.98]">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500/25 to-purple-600/30 border border-amber-300/30 flex items-center justify-center text-sm">💬</span>
+            <div class="text-left">
+              <span class="block text-xs font-bold text-amber-100">Falar com a Stylist</span>
+              <span class="block text-[10px] text-zinc-400">Tire dúvidas, peça opinião e ajuste seu look na conversa</span>
+            </div>
+          </div>
+          <span class="text-xs text-amber-300 font-semibold">Conversar ›</span>
+        </button>
+
+        <div class="space-y-2 pt-0.5">
+          <div class="flex items-center justify-between px-0.5">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Atalhos Rápidos por Ocasião</span>
+            <span class="text-[10px] text-amber-400/80">1 toque</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="window.quickStartOccasion('Trabalho / Reunião', 'Arrumada sem esforço')" class="glass-card-dark hover:border-amber-400/50 p-3 rounded-2xl text-left transition active:scale-95 space-y-1">
+              <span class="text-base block">💼</span>
+              <span class="block text-xs font-semibold text-zinc-100 leading-tight">Look Trabalho</span>
+              <span class="block text-[10px] text-zinc-400">Chic & polido</span>
+            </button>
+
+            <button type="button" onclick="window.quickStartOccasion('Almoço / Café', 'Arrumada sem esforço')" class="glass-card-dark hover:border-amber-400/50 p-3 rounded-2xl text-left transition active:scale-95 space-y-1">
+              <span class="text-base block">☕</span>
+              <span class="block text-xs font-semibold text-zinc-100 leading-tight">Casual Chic</span>
+              <span class="block text-[10px] text-zinc-400">Leve & atual</span>
+            </button>
+
+            <button type="button" onclick="window.quickStartOccasion('Jantar / Date', 'Poderosa / Ousada')" class="glass-card-dark hover:border-amber-400/50 p-3 rounded-2xl text-left transition active:scale-95 space-y-1">
+              <span class="text-base block">🍷</span>
+              <span class="block text-xs font-semibold text-zinc-100 leading-tight">Saída à Noite</span>
+              <span class="block text-[10px] text-zinc-400">Marcante</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Subtle Secondary Navigation -->
+      <section class="pt-1">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="window.switchView('closet')" class="glass-pill-subtle hover:bg-white/[0.08] hover:border-white/20 px-3.5 py-3 rounded-2xl flex items-center justify-between text-left transition active:scale-98">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-base opacity-85">👚</span>
+              <div class="truncate">
+                <span class="block text-xs font-semibold text-zinc-200 truncate">Meu Armário</span>
+                <span class="block text-[10px] text-zinc-400"><span id="home-item-count">12</span> peças</span>
+              </div>
+            </div>
+            <span class="text-zinc-500 text-xs">›</span>
+          </button>
+
+          <button type="button" onclick="window.switchView('history')" class="glass-pill-subtle hover:bg-white/[0.08] hover:border-white/20 px-3.5 py-3 rounded-2xl flex items-center justify-between text-left transition active:scale-98">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-base opacity-85">📅</span>
+              <div class="truncate">
+                <span class="block text-xs font-semibold text-zinc-200 truncate">Histórico & Mala</span>
+                <span class="block text-[10px] text-zinc-400">Usos & viagem</span>
+              </div>
+            </div>
+            <span class="text-zinc-500 text-xs">›</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: MEU ARMÁRIO                        -->
+    <!-- ========================================== -->
+    <main id="view-closet" class="hidden relative z-10 flex-1 px-5 pt-4 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="window.switchView('home')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300 hover:text-white bg-white/5 border border-white/10 px-3.5 py-2 rounded-full transition active:scale-95">
+          <span>← Voltar ao Início</span>
+        </button>
+
+        <button type="button" onclick="window.openAddPieceModal()" class="btn-gradient-luxe text-white text-xs font-bold px-4 py-2 rounded-full flex items-center gap-1.5 transition active:scale-95 shrink-0">
+          <span>+ Adicionar Peça</span>
+        </button>
+      </div>
+
+      <div>
+        <h2 class="font-serif-editorial text-2xl text-white">Meu Armário (<span id="item-count">12</span>)</h2>
+        <p class="text-[11px] text-zinc-400 mt-0.5">Toque em 🧺 para sinalizar peças na lavanderia e evitar sugestões indisponíveis.</p>
+      </div>
+
+      <!-- Processing Status & Diagnostic Banner -->
+      <div id="upload-status-banner" class="hidden glass-card-dark border border-amber-400/35 rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center gap-3">
+          <div id="upload-spinner" class="w-5 h-5 border-2 border-amber-400 border-t-transparent rounded-full animate-spin shrink-0"></div>
+          <div class="text-xs min-w-0 flex-1">
+            <p id="upload-status-title" class="font-bold text-amber-200 truncate">Processando peça...</p>
+            <p id="upload-status-sub" class="text-[11px] text-zinc-400 leading-snug">Preparando imagem e atributos</p>
+          </div>
+          <button type="button" onclick="window.dismissUploadBanner()" class="text-xs text-zinc-400 hover:text-white px-1.5">✕</button>
+        </div>
+        <p id="upload-status-detail" class="hidden text-[10px] text-amber-200/90 bg-black/40 border border-white/10 rounded-xl px-2.5 py-1.5 leading-relaxed"></p>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1" id="category-filters">
+        <button type="button" onclick="window.filterWardrobe('todas', this)" class="filter-btn chip-active px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-zinc-300 whitespace-nowrap transition">Todas</button>
+        <button type="button" onclick="window.filterWardrobe('parte_cima', this)" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-zinc-300 whitespace-nowrap transition">Partes de Cima</button>
+        <button type="button" onclick="window.filterWardrobe('parte_baixo', this)" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-zinc-300 whitespace-nowrap transition">Partes de Baixo</button>
+        <button type="button" onclick="window.filterWardrobe('peca_unica', this)" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-zinc-300 whitespace-nowrap transition">Vestidos</button>
+        <button type="button" onclick="window.filterWardrobe('terceira_peca', this)" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-zinc-300 whitespace-nowrap transition">Casacos / Blazers</button>
+        <button type="button" onclick="window.filterWardrobe('calcado', this)" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-zinc-300 whitespace-nowrap transition">Calçados</button>
+        <button type="button" onclick="window.filterWardrobe('bolsa', this)" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-zinc-300 whitespace-nowrap transition">Bolsas</button>
+      </div>
+
+      <!-- Wardrobe Grid -->
+      <div id="wardrobe-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+      <!-- Empty State -->
+      <div id="empty-wardrobe" class="hidden text-center py-12 px-6 glass-card-dark rounded-3xl space-y-3">
+        <div class="text-4xl">👗</div>
+        <h3 class="font-semibold text-zinc-100">Nenhuma peça nesta categoria</h3>
+        <p class="text-xs text-zinc-400 leading-relaxed">Adicione novas peças ou mude o filtro acima para visualizar seu guarda-roupa.</p>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: MONTAR LOOK                        -->
+    <!-- ========================================== -->
+    <main id="view-stylist" class="hidden relative z-10 flex-1 px-5 pt-4 space-y-5 animate-fade-up">
+
+      <!-- Consultation Loading Overlay -->
+      <div id="stylist-loading" class="hidden py-16 px-6 glass-card-dark rounded-3xl text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-amber-500/20 to-purple-600/20 border border-amber-400/40 flex items-center justify-center text-3xl animate-pulse-gentle">
+          ✨
+        </div>
+        <div class="space-y-1">
+          <h3 class="font-serif-editorial text-xl text-white">Consultando seu acervo...</h3>
+          <p id="loading-subtitle" class="text-xs text-zinc-400">Analisando temperatura, proporções e cartela de cores</p>
+        </div>
+      </div>
+
+      <!-- Quiz Form -->
+      <div id="quiz-container" class="space-y-5">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="window.switchView('home')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300 hover:text-white bg-white/5 border border-white/10 px-3.5 py-2 rounded-full transition active:scale-95">
+            <span>← Voltar ao Início</span>
+          </button>
+          <span class="text-[11px] font-medium text-amber-300/90">Consultoria Rápida</span>
+        </div>
+
+        <div>
+          <h2 class="font-serif-editorial text-2xl text-white">O que vamos vestir hoje?</h2>
+          <p class="text-xs text-zinc-400 mt-1">Escolha com um toque. A IA cruza suas peças disponíveis com o clima atual.</p>
+        </div>
+
+        <!-- Question 1: Ocasião -->
+        <div class="space-y-2">
+          <label class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">1. Qual é a ocasião?</label>
+          <div class="grid grid-cols-2 gap-2.5" data-quiz="evento">
+            <button type="button" data-val="Trabalho / Reunião" onclick="window.selectQuizOption(this, 'evento', 'Trabalho / Reunião')" class="quiz-btn chip-active text-left p-3.5 rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-200 text-xs font-semibold transition active:scale-98">
+              💼 Trabalho / Reunião
+            </button>
+            <button type="button" data-val="Almoço / Café" onclick="window.selectQuizOption(this, 'evento', 'Almoço / Café')" class="quiz-btn text-left p-3.5 rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-200 text-xs font-semibold transition active:scale-98">
+              ☕ Almoço / Café
+            </button>
+            <button type="button" data-val="Jantar / Date" onclick="window.selectQuizOption(this, 'evento', 'Jantar / Date')" class="quiz-btn text-left p-3.5 rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-200 text-xs font-semibold transition active:scale-98">
+              🍷 Jantar / Date
+            </button>
+            <button type="button" data-val="Dia a dia / Passeio" onclick="window.selectQuizOption(this, 'evento', 'Dia a dia / Passeio')" class="quiz-btn text-left p-3.5 rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-200 text-xs font-semibold transition active:scale-98">
+              🛍️ Dia a dia / Passeio
+            </button>
+          </div>
+        </div>
+
+        <!-- Question 2: Humor -->
+        <div class="space-y-2">
+          <label class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">2. Qual seu humor hoje?</label>
+          <div class="grid grid-cols-2 gap-2.5" data-quiz="humor">
+            <button type="button" data-val="Arrumada sem esforço" onclick="window.selectQuizOption(this, 'humor', 'Arrumada sem esforço')" class="quiz-btn chip-active text-left p-3.5 rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-200 text-xs font-semibold transition active:scale-98">
+              ✨ Arrumada sem esforço
+            </button>
+            <button type="button" data-val="Básica e segura" onclick="window.selectQuizOption(this, 'humor', 'Básica e segura')" class="quiz-btn text-left p-3.5 rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-200 text-xs font-semibold transition active:scale-98">
+              🤍 Básica e segura
+            </button>
+            <button type="button" data-val="Poderosa / Ousada" onclick="window.selectQuizOption(this, 'humor', 'Poderosa / Ousada')" class="quiz-btn text-left p-3.5 rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-200 text-xs font-semibold transition active:scale-98">
+              🔥 Poderosa / Ousada
+            </button>
+            <button type="button" data-val="Quero conforto total" onclick="window.selectQuizOption(this, 'humor', 'Quero conforto total')" class="quiz-btn text-left p-3.5 rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-200 text-xs font-semibold transition active:scale-98">
+              ☁️ Quero conforto total
+            </button>
+          </div>
+        </div>
+
+        <!-- Question 3: Conforto & Silhueta -->
+        <div class="space-y-2">
+          <label class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">3. Conforto & Silhueta</label>
+          <div class="grid grid-cols-2 gap-2.5" data-quiz="corpo">
+            <button type="button" data-val="Tanto faz o sapato" onclick="window.selectQuizOption(this, 'corpo', 'Tanto faz o sapato')" class="quiz-btn chip-active text-left p-3.5 rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-200 text-xs font-semibold transition active:scale-98">
+              👠 Tanto faz o sapato
+            </button>
+            <button type="button" data-val="Só sapato baixo / tênis" onclick="window.selectQuizOption(this, 'corpo', 'Só sapato baixo / tênis')" class="quiz-btn text-left p-3.5 rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-200 text-xs font-semibold transition active:scale-98">
+              👟 Só sapato baixo / tênis
+            </button>
+            <button type="button" data-val="Conforto na barriga" onclick="window.selectQuizOption(this, 'corpo', 'Conforto na barriga')" class="quiz-btn text-left p-3.5 rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-200 text-xs font-semibold transition active:scale-98">
+              🌿 Conforto na barriga
+            </button>
+            <button type="button" data-val="Marcar a cintura" onclick="window.selectQuizOption(this, 'corpo', 'Marcar a cintura')" class="quiz-btn text-left p-3.5 rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-200 text-xs font-semibold transition active:scale-98">
+              ⏳ Marcar a cintura
+            </button>
+          </div>
+        </div>
+
+        <!-- Question 4: Peça-chave obrigatória -->
+        <div class="space-y-2">
+          <label class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">4. Peça-chave obrigatória (Opcional)</label>
+          <select id="anchor-piece-select" class="w-full p-3.5 rounded-2xl border border-white/10 bg-[#16161B] text-xs font-semibold text-zinc-200 outline-none">
+            <option value="" class="bg-zinc-900">✨ Deixar a IA escolher tudo livremente</option>
+          </select>
+        </div>
+
+        <button type="button" onclick="window.generateLook(false)" id="btn-generate-look" class="w-full py-4 rounded-2xl btn-gradient-luxe text-white font-bold text-sm transition active:scale-98 flex items-center justify-center gap-2">
+          <span>✨ Criar Meu Look Agora</span>
+        </button>
+      </div>
+
+      <!-- Flat Lay Result View -->
+      <div id="look-result-container" class="hidden space-y-4 animate-fade-up">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="window.backToQuiz()" class="text-xs font-semibold text-zinc-300 hover:text-white bg-white/5 px-3.5 py-1.5 rounded-full border border-white/10 flex items-center gap-1 transition">
+            <span>← Alterar quiz</span>
+          </button>
+          <span id="look-weather-tag" class="text-[11px] bg-amber-500/15 border border-amber-400/30 px-2.5 py-1 rounded-full text-amber-200 font-semibold truncate"></span>
+        </div>
+
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Curadoria Personalizada</span>
+          <h2 id="look-title" class="font-serif-editorial text-2xl text-white leading-tight mt-0.5"></h2>
+        </div>
+
+        <!-- Flat Lay Visual Board -->
+        <div id="flatlay-board" class="glass-card-dark rounded-3xl p-3.5 grid grid-cols-2 gap-3"></div>
+
+        <!-- Virtual Try-On Card -->
+        <div id="tryon-section" class="rounded-3xl p-4 space-y-3 bg-[#131318] border border-white/15 shadow-xl">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-purple-300">Provador Virtual</span>
+              <h3 class="font-serif-editorial text-lg text-white leading-tight mt-0.5">Ver no meu corpo</h3>
+            </div>
+            <div id="tryon-view-switcher" class="hidden items-center gap-1 bg-black/50 p-1 rounded-full border border-white/10">
+              <button type="button" id="btn-show-flatlay" onclick="window.setTryOnPreviewMode('flatlay')" class="px-2.5 py-1 rounded-full text-[10px] font-bold text-zinc-300 transition">
+                Flat Lay das Peças
+              </button>
+              <button type="button" id="btn-show-body" onclick="window.setTryOnPreviewMode('body')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gradient-to-r from-amber-500 to-purple-600 text-white transition">
+                No Meu Corpo
+              </button>
+            </div>
+          </div>
+
+          <p id="tryon-helper-text" class="text-[11px] text-zinc-400 leading-relaxed">
+            Projete as peças deste look sobre a sua foto base salva nas configurações.
+          </p>
+
+          <div id="tryon-loading" class="hidden py-6 px-4 rounded-2xl bg-black/45 border border-purple-400/25 text-center space-y-2">
+            <div class="w-10 h-10 mx-auto rounded-full bg-gradient-to-br from-amber-500/25 to-purple-600/30 border border-amber-300/40 flex items-center justify-center text-lg animate-pulse-gentle">
+              👗
+            </div>
+            <p id="tryon-loading-label" class="text-xs font-semibold text-amber-200">Montando o look na sua foto...</p>
+            <p class="text-[10px] text-zinc-400">Harmonizando caimento, cores e camadas</p>
+          </div>
+
+          <div id="tryon-result-box" class="hidden space-y-2.5 animate-fade-up">
+            <div class="relative rounded-2xl overflow-hidden border border-white/15 bg-black/60">
+              <img id="tryon-result-image" src="" alt="Prévia do look no corpo" class="w-full max-h-96 object-contain mx-auto" />
+              <div class="px-3 py-2 bg-black/75 border-t border-white/10 flex items-center justify-between gap-2">
+                <span id="tryon-source-badge" class="text-[10px] font-bold uppercase tracking-wider text-amber-300"></span>
+                <button type="button" onclick="window.triggerTryOn(true)" class="text-[11px] font-semibold text-zinc-200 hover:text-amber-300 underline">
+                  Atualizar prévia
+                </button>
+              </div>
+            </div>
+            <p id="tryon-caption" class="text-[11px] text-zinc-300 leading-relaxed"></p>
+          </div>
+
+          <button type="button" id="btn-try-on" onclick="window.triggerTryOn(false)" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-purple-600/25 hover:from-amber-500/30 hover:to-purple-600/35 border border-amber-400/40 text-amber-100 font-bold text-xs tracking-wide flex items-center justify-center gap-2 transition active:scale-98">
+            <span>👗</span>
+            <span id="btn-try-on-label">Ver no meu corpo</span>
+          </button>
+        </div>
+
+        <!-- Styling Advice Card -->
+        <div class="rounded-3xl p-4 space-y-2.5 bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-purple-600/15 border border-amber-400/25">
+          <p class="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+            <span>💡 Por que funciona & Truque de Styling</span>
+          </p>
+          <p id="look-explanation" class="text-xs text-zinc-200 leading-relaxed"></p>
+          <div id="look-tip" class="text-xs font-medium text-amber-100 bg-black/40 p-3 rounded-2xl border border-amber-400/20 leading-relaxed"></div>
+          <p id="look-climate-alert" class="text-[11px] text-zinc-300 font-medium flex items-start gap-1.5 pt-0.5"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button type="button" onclick="window.generateLook(true)" class="py-3.5 rounded-2xl border border-white/15 bg-white/5 text-zinc-100 font-semibold text-xs hover:bg-white/10 transition active:scale-98">
+            🔄 Outra Sugestão
+          </button>
+          <button type="button" onclick="window.saveCurrentLook()" class="py-3.5 rounded-2xl btn-gradient-luxe text-white font-bold text-xs transition active:scale-98">
+            ❤️ Vou Usar Hoje
+          </button>
+        </div>
+
+        <button type="button" onclick="window.openStylistChat('Quero trocar ideias e tirar dúvidas sobre este look que você acabou de montar!')" class="w-full py-3 px-4 rounded-2xl glass-card-dark hover:border-amber-400/45 text-amber-100 font-semibold text-xs flex items-center justify-center gap-2 transition active:scale-98">
+          <span>💬</span>
+          <span>Conversar sobre este look com a Stylist</span>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: HISTÓRICO & MALA DE VIAGEM         -->
+    <!-- ========================================== -->
+    <main id="view-history" class="hidden relative z-10 flex-1 px-5 pt-4 space-y-5 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="window.switchView('home')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300 hover:text-white bg-white/5 border border-white/10 px-3.5 py-2 rounded-full transition active:scale-95">
+          <span>← Voltar ao Início</span>
+        </button>
+      </div>
+
+      <!-- Travel Capsule Card -->
+      <div class="rounded-3xl p-5 bg-gradient-to-br from-amber-500/20 via-zinc-900 to-purple-700/25 border border-white/15 shadow-xl space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Planejador Inteligente</span>
+            <h3 class="font-serif-editorial text-xl text-white mt-0.5">Modo Mala de Viagem</h3>
+            <p class="text-xs text-zinc-300 mt-1 leading-relaxed">Gere uma cápsula enxuta de 6 peças do seu armário que multiplicam looks para 3 dias.</p>
+          </div>
+          <span class="text-2xl">🧳</span>
+        </div>
+        <button type="button" onclick="window.generateTravelCapsule()" class="w-full py-3 rounded-2xl btn-gradient-luxe text-white font-bold text-xs transition active:scale-98">
+          ✨ Gerar Cápsula de 6 Peças (3 Dias)
+        </button>
+
+        <div id="capsule-result" class="hidden pt-3 border-t border-white/10 space-y-3 animate-fade-up">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-amber-200">Sua Mala Cápsula (até 8 combinações)</span>
+            <button type="button" onclick="document.getElementById('capsule-result').classList.add('hidden')" class="text-[11px] text-zinc-400 hover:text-white">Fechar</button>
+          </div>
+          <div id="capsule-grid" class="grid grid-cols-3 gap-2"></div>
+          <p id="capsule-tip" class="text-[11px] text-zinc-200 bg-black/40 p-2.5 rounded-xl border border-white/10"></p>
+        </div>
+      </div>
+
+      <!-- Saved Looks History -->
+      <div class="space-y-3">
+        <div>
+          <h2 class="font-serif-editorial text-xl text-white">Looks Usados</h2>
+          <p class="text-xs text-zinc-400">A IA consulta esse histórico para evitar repetir a mesma combinação.</p>
+        </div>
+        <div id="history-list" class="space-y-3"></div>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: ADICIONAR PEÇA (CÂMERA vs UPLOAD) -->
+    <!-- ========================================== -->
+    <div id="add-piece-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 overflow-y-auto">
+      <div class="bg-[#141418] rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl animate-fade-up border border-white/15 text-zinc-100 my-auto">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif-editorial text-xl font-semibold text-white">Nova Peça no Armário</h3>
+          <button type="button" onclick="window.closeAddPieceModal()" class="w-8 h-8 rounded-full bg-white/10 text-zinc-300 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+
+        <!-- Two Explicit Photo Sources: Camera vs Gallery/Upload -->
+        <div class="bg-white/[0.04] p-4 rounded-2xl border border-white/10 space-y-3">
+          <div>
+            <p class="text-xs font-bold text-amber-200">📸 Como você quer adicionar a foto?</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">Fotos pesadas de celular são normalizadas automaticamente (até 1024px) com fallback seguro se a IA ou recorte falhar.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="window.triggerCameraCapture()" class="py-3 px-3.5 rounded-xl btn-gradient-luxe text-white text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95">
+              <span>📷</span>
+              <span>Tirar Foto (Câmera)</span>
+            </button>
+
+            <button type="button" onclick="window.triggerGalleryUpload()" class="py-3 px-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-zinc-100 text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95">
+              <span>🖼️</span>
+              <span>Galeria / Upload</span>
+            </button>
+          </div>
+
+          <!-- Dedicated Camera Input -->
+          <input type="file" id="camera-photo-input" accept="image/*" capture="environment" class="hidden" onchange="window.handleRealPhotoUpload(event, 'câmera')" />
+          <!-- Dedicated Gallery / Multi-file Upload Input -->
+          <input type="file" id="gallery-photo-input" accept="image/*" multiple class="hidden" onchange="window.handleRealPhotoUpload(event, 'galeria')" />
+        </div>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-white/10"></div>
+          <span class="flex-shrink mx-3 text-[10px] font-bold uppercase tracking-wider text-zinc-500">Ou cadastro rápido ilustrado</span>
+          <div class="flex-grow border-t border-white/10"></div>
+        </div>
+
+        <form onsubmit="window.handleQuickAddPiece(event)" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[10px] font-bold uppercase text-zinc-400">Nome da Peça</label>
+              <input type="text" id="quick-name" required placeholder="Ex: Camisa Listrada" class="w-full mt-1 p-2.5 rounded-xl border border-white/15 bg-black/50 text-zinc-100 text-xs outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold uppercase text-zinc-400">Categoria</label>
+              <select id="quick-category" class="w-full mt-1 p-2.5 rounded-xl border border-white/15 bg-black/50 text-zinc-100 text-xs outline-none focus:border-amber-400">
+                <option value="parte_cima" class="bg-zinc-900">Parte de Cima</option>
+                <option value="parte_baixo" class="bg-zinc-900">Parte de Baixo</option>
+                <option value="peca_unica" class="bg-zinc-900">Vestido / Peça Única</option>
+                <option value="terceira_peca" class="bg-zinc-900">Casaco / Blazer</option>
+                <option value="calcado" class="bg-zinc-900">Calçado</option>
+                <option value="bolsa" class="bg-zinc-900">Bolsa</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[10px] font-bold uppercase text-zinc-400">Cor Principal</label>
+              <select id="quick-color" class="w-full mt-1 p-2.5 rounded-xl border border-white/15 bg-black/50 text-zinc-100 text-xs outline-none focus:border-amber-400">
+                <option value="Branco|#F8FAFC" class="bg-zinc-900">Branco / Off-White</option>
+                <option value="Preto|#1E293B" class="bg-zinc-900">Preto</option>
+                <option value="Bege|#D6C7B2" class="bg-zinc-900">Bege / Areia</option>
+                <option value="Azul Jeans|#4A77A8" class="bg-zinc-900">Azul / Jeans</option>
+                <option value="Verde Oliva|#5E6E52" class="bg-zinc-900">Verde Oliva</option>
+                <option value="Caramelo|#B06D3B" class="bg-zinc-900">Caramelo / Terracota</option>
+                <option value="Vermelho Vinho|#882936" class="bg-zinc-900">Vermelho / Vinho</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold uppercase text-zinc-400">Tecido</label>
+              <input type="text" id="quick-fabric" value="Algodão" required class="w-full mt-1 p-2.5 rounded-xl border border-white/15 bg-black/50 text-zinc-100 text-xs outline-none focus:border-amber-400" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-bold shadow transition">
+            + Adicionar Peça Ilustrada
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: CONFIGURAÇÕES & PERFIL VISUAL     -->
+    <!-- ========================================== -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 sm:p-5 overflow-y-auto">
+      <div class="bg-[#141418] rounded-3xl p-5 sm:p-6 w-full max-w-sm space-y-4 shadow-2xl border border-white/15 text-zinc-100 animate-fade-up my-auto">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-lg text-white">Configurações & Perfil Visual</h3>
+          <button type="button" onclick="window.closeSettingsModal()" class="text-zinc-400 hover:text-white font-bold">✕</button>
+        </div>
+
+        <!-- Base Body Photo Section -->
+        <div class="bg-white/[0.04] p-3.5 rounded-2xl border border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-200">📸 Foto Base de Corpo Inteiro</span>
+            <span id="body-photo-status" class="text-[10px] font-semibold text-zinc-400">Não definida</span>
+          </div>
+
+          <div id="body-photo-preview-wrap" class="hidden relative rounded-2xl overflow-hidden border border-white/15 bg-black/50 p-2 flex items-center gap-3">
+            <img id="body-photo-preview" src="" alt="Foto base do corpo" class="w-16 h-24 object-cover rounded-xl border border-white/10 shrink-0" />
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <p class="text-[11px] font-semibold text-zinc-200 truncate">Foto base pronta para o provador</p>
+              <div class="flex flex-wrap gap-1.5">
+                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[10px] font-semibold text-amber-200 transition">
+                  Trocar foto
+                  <input type="file" id="body-photo-input-replace" accept="image/*" class="hidden" onchange="window.handleBodyPhotoUpload(event)" />
+                </label>
+                <button type="button" onclick="window.removeBodyPhoto()" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-[10px] font-semibold text-red-300 transition">
+                  Remover
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="body-photo-upload-box">
+            <label class="cursor-pointer w-full py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-dashed border-amber-400/40 text-amber-100 text-xs font-semibold flex items-center justify-center gap-2 transition">
+              <span>+ Enviar Foto Base do Corpo</span>
+              <input type="file" id="body-photo-input" accept="image/*" class="hidden" onchange="window.handleBodyPhotoUpload(event)" />
+            </label>
+          </div>
+
+          <p class="text-[10px] text-zinc-400 leading-relaxed">
+            Dica: postura reta, boa iluminação e roupa justa ou neutra. Salva localmente no navegador.
+          </p>
+        </div>
+
+        <!-- User Name Personalization -->
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Seu nome</label>
+          <input type="text" id="user-name-input" maxlength="40" placeholder="Ex: Marina, Camila, Sofia..." class="w-full p-3 rounded-xl border border-white/15 bg-black/50 text-zinc-100 text-xs outline-none focus:border-amber-400" />
+          <p class="text-[10px] text-zinc-400">Usado na saudação inicial e nas conversas próximas com sua Personal Stylist.</p>
+        </div>
+
+        <!-- OpenAI Key & Background Removal Toggle -->
+        <div class="space-y-2">
+          <label class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">OpenAI API Key (sk-proj-...)</label>
+          <input type="password" id="api-key-input" placeholder="sk-proj-..." class="w-full p-3 rounded-xl border border-white/15 bg-black/50 text-zinc-100 text-xs outline-none focus:border-amber-400" />
+          <p class="text-[10px] text-zinc-400">Sem chave (ou se houver erro de API), o app usa o Motor Stylist Local sem perder sua foto.</p>
+
+          <label class="flex items-center gap-2 pt-1 text-xs text-zinc-200 cursor-pointer">
+            <input type="checkbox" id="bg-removal-toggle" checked class="rounded accent-amber-500" />
+            <span>Ativar remoção automática de fundo (@imgly com fallback)</span>
+          </label>
+        </div>
+
+        <!-- LocalStorage Monitor -->
+        <div class="bg-black/40 border border-white/10 rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-semibold text-zinc-300">Uso do localStorage</span>
+            <span id="storage-usage-text" class="font-mono text-amber-200">0 KB / 5120 KB</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div id="storage-usage-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-purple-500 transition-all duration-300" style="width: 4%"></div>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="window.resetDemoWardrobe()" class="py-2.5 px-3 rounded-xl border border-white/15 text-zinc-300 text-[11px] font-semibold hover:bg-white/5">
+            Restaurar 12 Peças
+          </button>
+          <button type="button" onclick="window.saveSettings()" class="flex-1 py-2.5 rounded-xl btn-gradient-luxe text-white text-xs font-bold">
+            Salvar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- DRAWER: FALAR COM A STYLIST (CHAT INTIMO)  -->
+    <!-- ========================================== -->
+    <div id="stylist-chat-drawer" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-[#111116] rounded-t-[28px] sm:rounded-3xl w-full max-w-md h-[84vh] sm:h-[680px] border border-white/15 shadow-2xl flex flex-col overflow-hidden animate-fade-up">
+
+        <!-- Chat Header -->
+        <div class="px-5 py-4 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-purple-600/20 border-b border-white/10 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 via-orange-500 to-purple-600 flex items-center justify-center text-base font-bold text-white shrink-0 shadow-md">
+              ✨
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-serif-editorial text-base font-semibold text-white truncate">Maya • Sua Personal Stylist</h3>
+              <p id="chat-context-subtitle" class="text-[10px] text-amber-200/90 truncate">Papel íntimo, cúmplice e sob medida</p>
+            </div>
+          </div>
+          <button type="button" onclick="window.closeStylistChat()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 flex items-center justify-center text-xs font-bold shrink-0">
+            ✕
+          </button>
+        </div>
+
+        <!-- Quick Prompts Strip -->
+        <div class="px-4 py-2.5 border-b border-white/10 bg-black/30 flex gap-2 overflow-x-auto hide-scrollbar shrink-0">
+          <button type="button" onclick="window.sendQuickChatPrompt('Como posso deixar esse look mais elegante sem perder o conforto?')" class="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] text-zinc-200 whitespace-nowrap transition">
+            ✨ Elevar sem perder conforto
+          </button>
+          <button type="button" onclick="window.sendQuickChatPrompt('Qual peça do meu armário combina com a minha peça favorita hoje?')" class="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] text-zinc-200 whitespace-nowrap transition">
+            👚 Combinar com uma peça
+          </button>
+          <button type="button" onclick="window.sendQuickChatPrompt('Esse visual funciona bem para o clima e a ocasião de hoje?')" class="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] text-zinc-200 whitespace-nowrap transition">
+            🌤️ Opinião sobre clima & ocasião
+          </button>
+        </div>
+
+        <!-- Messages Feed -->
+        <div id="stylist-chat-messages" class="flex-1 overflow-y-auto px-4 py-4 space-y-3"></div>
+
+        <!-- Typing Indicator -->
+        <div id="stylist-chat-typing" class="hidden px-5 py-1.5 text-[11px] text-amber-200/80 italic">
+          Maya está pensando no seu look...
+        </div>
+
+        <!-- Chat Input Form -->
+        <form onsubmit="window.handleChatSubmit(event)" class="p-3.5 bg-[#16161D] border-t border-white/10 flex items-center gap-2 shrink-0">
+          <input type="text" id="stylist-chat-input" autocomplete="off" placeholder="Pergunte sobre caimento, cores, ocasiões..." class="flex-1 px-3.5 py-2.5 rounded-2xl bg-black/55 border border-white/15 text-xs text-zinc-100 placeholder-zinc-500 outline-none focus:border-amber-400" />
+          <button type="submit" class="px-4 py-2.5 rounded-2xl btn-gradient-luxe text-white text-xs font-bold shrink-0 active:scale-95 transition">
+            Enviar
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Optional Background Removal Module (Non-blocking ES Module) -->
+  <script type="module">
+    try {
+      const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm');
+      if (mod && typeof mod.removeBackground === 'function') {
+        window.__removeBackgroundFn = mod.removeBackground;
+      }
+    } catch (e) {
+      window.__removeBackgroundFn = null;
+    }
+  </script>
+
+  <!-- Main Application Script (Guaranteed Global Scope & Error Protection) -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. VECTOR SVG GARMENT GENERATOR
+      // =====================================================================
+      function createGarmentSVG(type, fillHex, strokeHex = '#292524', pattern = 'lisa') {
+        const uid = 'pat_' + Math.random().toString(36).substring(2, 8);
+        let patternDef = '';
+        let fillAttr = fillHex;
+
+        if (pattern === 'floral') {
+          patternDef = `
+            <defs>
+              <pattern id="${uid}" width="24" height="24" patternUnits="userSpaceOnUse">
+                <rect width="24" height="24" fill="${fillHex}" />
+                <circle cx="6" cy="6" r="2.2" fill="#E11D48" opacity="0.75"/>
+                <circle cx="8" cy="5" r="1.5" fill="#FB7185" opacity="0.85"/>
+                <circle cx="18" cy="16" r="2.4" fill="#D97706" opacity="0.75"/>
+                <circle cx="16" cy="18" r="1.5" fill="#FBBF24" opacity="0.85"/>
+                <path d="M5 8 Q8 11 10 8" stroke="#4D7C0F" stroke-width="1.2" fill="none"/>
+                <path d="M16 14 Q19 11 21 14" stroke="#4D7C0F" stroke-width="1.2" fill="none"/>
+              </pattern>
+            </defs>`;
+          fillAttr = `url(#${uid})`;
+        }
+
+        const shapes = {
+          camisa: `
+            <path d="M42 26 L54 20 L66 20 L78 26 L102 44 L92 58 L78 48 L78 98 L42 98 L42 48 L28 58 L18 44 Z" fill="${fillAttr}" stroke="${strokeHex}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M54 20 L60 32 L66 20" fill="none" stroke="${strokeHex}" stroke-width="2"/>
+            <line x1="60" y1="32" x2="60" y2="98" stroke="${strokeHex}" stroke-width="1.5" stroke-dasharray="2 3"/>
+            <circle cx="60" cy="44" r="1.5" fill="${strokeHex}"/>
+            <circle cx="60" cy="58" r="1.5" fill="${strokeHex}"/>
+            <circle cx="60" cy="72" r="1.5" fill="${strokeHex}"/>
+          `,
+          trico: `
+            <path d="M44 24 Q60 32 76 24 L100 42 L91 56 L77 46 L77 96 L43 96 L43 46 L29 56 L20 42 Z" fill="${fillAttr}" stroke="${strokeHex}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M45 25 Q60 34 75 25" fill="none" stroke="#78716C" stroke-width="2"/>
+            <line x1="43" y1="90" x2="77" y2="90" stroke="#78716C" stroke-width="1.5"/>
+          `,
+          tshirt: `
+            <path d="M44 24 Q60 31 76 24 L98 38 L90 52 L77 45 L77 95 L43 95 L43 45 L30 52 L22 38 Z" fill="${fillAttr}" stroke="${strokeHex}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M45 24 Q60 32 75 24" fill="none" stroke="${strokeHex}" stroke-width="1.8"/>
+          `,
+          calca_alfaiataria: `
+            <path d="M40 20 L80 20 L86 102 L66 102 L60 52 L54 102 L34 102 Z" fill="${fillAttr}" stroke="${strokeHex}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="40" y1="27" x2="80" y2="27" stroke="${strokeHex}" stroke-width="1.6"/>
+            <line x1="49" y1="32" x2="46" y2="96" stroke="${strokeHex}" stroke-width="1.1" opacity="0.45"/>
+            <line x1="71" y1="32" x2="74" y2="96" stroke="${strokeHex}" stroke-width="1.1" opacity="0.45"/>
+          `,
+          calca_jeans: `
+            <path d="M41 20 L79 20 L84 102 L65 102 L60 50 L55 102 L36 102 Z" fill="${fillAttr}" stroke="${strokeHex}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="41" y1="27" x2="79" y2="27" stroke="${strokeHex}" stroke-width="1.8"/>
+            <path d="M41 34 Q48 34 50 27" fill="none" stroke="${strokeHex}" stroke-width="1.5"/>
+            <path d="M79 34 Q72 34 70 27" fill="none" stroke="${strokeHex}" stroke-width="1.5"/>
+            <circle cx="60" cy="23.5" r="1.5" fill="#D97706"/>
+          `,
+          saia_midi: `
+            <path d="M44 22 L76 22 L88 98 Q60 104 32 98 Z" fill="${fillAttr}" stroke="${strokeHex}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="43" y1="28" x2="77" y2="28" stroke="${strokeHex}" stroke-width="1.6"/>
+            <path d="M52 28 Q50 65 46 99" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity="0.35"/>
+            <path d="M68 28 Q70 65 74 99" fill="none" stroke="#1C1917" stroke-width="1.2" opacity="0.2"/>
+          `,
+          vestido_midi: `
+            <path d="M46 20 L52 20 L54 32 Q60 35 66 32 L68 20 L74 20 L80 44 L73 52 L88 102 Q60 107 32 102 L47 52 L40 44 Z" fill="${fillAttr}" stroke="${strokeHex}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="47" y1="52" x2="73" y2="52" stroke="${strokeHex}" stroke-width="1.6"/>
+          `,
+          blazer: `
+            <path d="M40 22 L53 18 L60 34 L67 18 L80 22 L102 42 L93 56 L80 46 L81 98 L61 98 L60 54 L59 98 L39 98 L40 46 L27 56 L18 42 Z" fill="${fillAttr}" stroke="${strokeHex}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M51 20 L57 48 L60 34 L63 48 L69 20" fill="none" stroke="${strokeHex}" stroke-width="1.8"/>
+            <circle cx="64" cy="62" r="1.8" fill="${strokeHex}"/>
+            <circle cx="64" cy="74" r="1.8" fill="${strokeHex}"/>
+          `,
+          jaqueta: `
+            <path d="M41 22 L53 19 L60 28 L67 19 L79 22 L101 42 L91 56 L79 47 L79 90 L41 90 L41 47 L29 56 L19 42 Z" fill="${fillAttr}" stroke="${strokeHex}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="60" y1="28" x2="60" y2="90" stroke="${strokeHex}" stroke-width="1.8"/>
+            <rect x="46" y="44" width="9" height="10" rx="1" fill="none" stroke="${strokeHex}" stroke-width="1.4"/>
+            <rect x="65" y="44" width="9" height="10" rx="1" fill="none" stroke="${strokeHex}" stroke-width="1.4"/>
+          `,
+          tenis: `
+            <path d="M22 72 Q24 54 44 54 L56 44 L66 56 Q86 58 96 72 L96 82 L22 82 Z" fill="${fillAttr}" stroke="${strokeHex}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="22" y1="76" x2="96" y2="76" stroke="${strokeHex}" stroke-width="1.6"/>
+            <line x1="56" y1="49" x2="64" y2="53" stroke="${strokeHex}" stroke-width="1.6"/>
+            <line x1="62" y1="53" x2="70" y2="57" stroke="${strokeHex}" stroke-width="1.6"/>
+          `,
+          scarpin: `
+            <path d="M26 42 L34 42 L38 66 Q58 72 94 74 Q98 78 88 80 L36 78 L32 94 L27 94 L29 72 Z" fill="${fillAttr}" stroke="${strokeHex}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M27 52 Q20 58 28 65" fill="none" stroke="${strokeHex}" stroke-width="1.6"/>
+          `,
+          bolsa: `
+            <path d="M42 46 Q42 22 60 22 Q78 22 78 46" fill="none" stroke="${strokeHex}" stroke-width="2.4"/>
+            <rect x="30" y="46" width="60" height="44" rx="10" fill="${fillAttr}" stroke="${strokeHex}" stroke-width="2.2"/>
+            <path d="M30 58 Q60 68 90 58" fill="none" stroke="${strokeHex}" stroke-width="1.8"/>
+            <rect x="56" y="60" width="8" height="10" rx="2" fill="#D97706" stroke="${strokeHex}" stroke-width="1.4"/>
+          `
+        };
+
+        const body = shapes[type] || shapes.tshirt;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240">${patternDef}${body}</svg>`;
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+
+      // =====================================================================
+      // 2. INITIAL 12 CURATED ITEMS & WEATHER PROFILES
+      // =====================================================================
+      const DEFAULT_WARDROBE = [
+        { id: 'p1', nome: 'Camisa de Linho Off-White', categoria: 'parte_cima', cor: 'Off-White', tecido: 'Linho', formalidade: 4, caimento: 'solta', clima: ['quente', 'curitiba'], resistenteChuva: true, inLaundry: false, image: createGarmentSVG('camisa', '#F7F3EB') },
+        { id: 'p2', nome: 'Blusa Tricô Modal Preto', categoria: 'parte_cima', cor: 'Preto', tecido: 'Tricô Modal', formalidade: 3, caimento: 'justa', clima: ['curitiba', 'frio'], resistenteChuva: true, inLaundry: false, image: createGarmentSVG('trico', '#262423') },
+        { id: 'p3', nome: 'T-Shirt Algodão Branca Básica', categoria: 'parte_cima', cor: 'Branco', tecido: 'Algodão', formalidade: 2, caimento: 'reta', clima: ['quente', 'curitiba'], resistenteChuva: true, inLaundry: false, image: createGarmentSVG('tshirt', '#FFFFFF') },
+        { id: 'p4', nome: 'Calça Alfaiataria Bege Areia', categoria: 'parte_baixo', cor: 'Bege Areia', tecido: 'Alfaiataria', formalidade: 4, caimento: 'ampla', clima: ['quente', 'curitiba', 'frio'], resistenteChuva: true, inLaundry: false, image: createGarmentSVG('calca_alfaiataria', '#DFD3C3') },
+        { id: 'p5', nome: 'Calça Jeans Reta Azul Médio', categoria: 'parte_baixo', cor: 'Azul Médio', tecido: 'Jeans', formalidade: 2, caimento: 'reta', clima: ['curitiba', 'frio', 'quente'], resistenteChuva: true, inLaundry: false, image: createGarmentSVG('calca_jeans', '#4D78A8') },
+        { id: 'p6', nome: 'Saia Midi Cetim Verde Oliva', categoria: 'parte_baixo', cor: 'Verde Oliva', tecido: 'Cetim', formalidade: 4, caimento: 'fluida', clima: ['quente', 'curitiba'], resistenteChuva: false, inLaundry: false, image: createGarmentSVG('saia_midi', '#667856') },
+        { id: 'p7', nome: 'Vestido Midi Floral Leve', categoria: 'peca_unica', cor: 'Estampado Floral', tecido: 'Viscose', formalidade: 3, caimento: 'fluida', clima: ['quente', 'curitiba'], resistenteChuva: true, inLaundry: false, image: createGarmentSVG('vestido_midi', '#FDF2F4', '#292524', 'floral') },
+        { id: 'p8', nome: 'Blazer Estruturado Caramelo', categoria: 'terceira_peca', cor: 'Caramelo', tecido: 'Alfaiataria', formalidade: 4, caimento: 'estruturada', clima: ['curitiba', 'frio'], resistenteChuva: true, inLaundry: false, image: createGarmentSVG('blazer', '#B57445') },
+        { id: 'p9', nome: 'Jaqueta Jeans Oversized', categoria: 'terceira_peca', cor: 'Azul Jeans', tecido: 'Jeans', formalidade: 2, caimento: 'ampla', clima: ['curitiba', 'frio'], resistenteChuva: true, inLaundry: false, image: createGarmentSVG('jaqueta', '#5D87B8') },
+        { id: 'p10', nome: 'Tênis Branco Casual', categoria: 'calcado', cor: 'Branco', tecido: 'Couro', formalidade: 2, salto: false, clima: ['quente', 'curitiba', 'frio'], resistenteChuva: true, inLaundry: false, image: createGarmentSVG('tenis', '#F8FAFC') },
+        { id: 'p11', nome: 'Scarpin Slingback Nude', categoria: 'calcado', cor: 'Nude', tecido: 'Couro', formalidade: 4, salto: true, clima: ['quente', 'curitiba', 'frio'], resistenteChuva: false, inLaundry: false, image: createGarmentSVG('scarpin', '#E3C3AE') },
+        { id: 'p12', nome: 'Bolsa Tiracolo Couro Marrom', categoria: 'bolsa', cor: 'Marrom', tecido: 'Couro', formalidade: 3, clima: ['quente', 'curitiba', 'frio'], resistenteChuva: true, inLaundry: false, image: createGarmentSVG('bolsa', '#7C4A2D') }
+      ];
+
+      const WEATHER_PROFILES = {
+        curitiba: {
+          id: 'curitiba',
+          label: 'Curitiba • 16°C (Amplitude térmica / Risco de chuva)',
+          short: 'Curitiba • 16°C (Máx 23°)',
+          heroPill: 'Curitiba • 16°C • Ideal para camadas',
+          needsLayer: true,
+          rainRisk: true,
+          alert: 'Amplitude térmica em Curitiba: incluímos uma terceira peça versátil para tirar à tarde e evitamos itens sensíveis à garoa.'
+        },
+        quente: {
+          id: 'quente',
+          label: 'Dia Quente • 31°C Ensolarado',
+          short: '31°C • Ensolarado',
+          heroPill: 'Dia Quente • 31°C • Tecidos leves',
+          needsLayer: false,
+          rainRisk: false,
+          alert: 'Dia quente e aberto: priorizamos tecidos respiráveis (linho, algodão e viscose) sem sobreposições pesadas.'
+        },
+        frio: {
+          id: 'frio',
+          label: 'Noite Fria • 12°C Vento leve',
+          short: '12°C • Noite Fria',
+          heroPill: 'Noite Fria • 12°C • Sobreposição chic',
+          needsLayer: true,
+          rainRisk: false,
+          alert: 'Temperatura baixa (12°C): terceira peça estruturada incluída para manter o conforto térmico com elegância.'
+        }
+      };
+
+      // =====================================================================
+      // 3. STATE & SAFE LOCALSTORAGE HELPERS
+      // =====================================================================
+      let wardrobe = [];
+      let lookHistory = [];
+      let userBodyPhoto = '';
+      let userName = '';
+      let chatMessages = [];
+      let bgRemovalEnabled = true;
+      let currentTryOnImage = '';
+      let currentFilter = 'todas';
+      let currentWeather = WEATHER_PROFILES.curitiba;
+      let currentLook = null;
+      let lastLookSignature = '';
+
+      let quizState = {
+        evento: 'Trabalho / Reunião',
+        humor: 'Arrumada sem esforço',
+        corpo: 'Tanto faz o sapato'
+      };
+
+      function safeSetStorage(key, value) {
+        try {
+          localStorage.setItem(key, value);
+          updateStorageMonitor();
+          return true;
+        } catch (err) {
+          showToast('Espaço do localStorage cheio! Remova itens antigos ou fotos pesadas.', 'amber');
+          updateStorageMonitor();
+          return false;
+        }
+      }
+
+      function safeRemoveStorage(key) {
+        try {
+          localStorage.removeItem(key);
+          updateStorageMonitor();
+        } catch (e) {}
+      }
+
+      function renderPersonalizedGreeting() {
+        const eyebrow = document.getElementById('home-greeting-eyebrow');
+        const sub = document.getElementById('home-greeting-sub');
+        const cleanName = (userName || '').trim();
+
+        if (eyebrow) {
+          eyebrow.textContent = cleanName
+            ? `Olá, ${cleanName} • Sua Personal Stylist`
+            : 'Olá! • Consultoria de Estilo com IA';
+        }
+        if (sub) {
+          sub.textContent = cleanName
+            ? `${cleanName}, combinações visuais usando as peças reais do seu armário, ajustadas ao clima e ao seu humor.`
+            : 'Combinações visuais inteligentes usando as peças reais que você já tem, ajustadas ao clima e ao seu humor.';
+        }
+      }
+
+      function updateStorageMonitor() {
+        const textEl = document.getElementById('storage-usage-text');
+        const barEl = document.getElementById('storage-usage-bar');
+        if (!textEl || !barEl) return;
+
+        let totalBytes = 0;
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            const v = localStorage.getItem(k) || '';
+            totalBytes += (k.length + v.length) * 2;
+          }
+        } catch (e) {}
+
+        const usedKB = Math.round(totalBytes / 1024);
+        const quotaKB = 5120;
+        const pct = Math.min(100, Math.max(2, Math.round((usedKB / quotaKB) * 100)));
+
+        textEl.textContent = `${usedKB} KB / ${quotaKB} KB`;
+        barEl.style.width = `${pct}%`;
+      }
+
+      function getOpenAIKey() {
+        try {
+          return (localStorage.getItem('closetai_openai_key') || '').trim();
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function updateApiBadge() {
+        const badge = document.getElementById('ai-mode-badge');
+        if (!badge) return;
+        const hasKey = !!getOpenAIKey();
+        badge.textContent = hasKey ? 'OpenAI Ativo' : 'Stylist Local';
+        badge.className = hasKey
+          ? 'text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
+          : 'text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-amber-300 border border-amber-400/25';
+      }
+
+      // =====================================================================
+      // 4. TOAST & VIEW NAVIGATION
+      // =====================================================================
+      function showToast(message, tone = 'dark') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        const bgClass = tone === 'amber'
+          ? 'bg-amber-950/95 text-amber-100 border-amber-500/40'
+          : 'bg-zinc-900/95 text-white border-white/15';
+        el.className = `${bgClass} backdrop-blur-md border px-4 py-3 rounded-2xl shadow-2xl text-xs font-medium text-center animate-fade-up`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      window.switchView = function (viewName) {
+        ['home', 'closet', 'stylist', 'history'].forEach(v => {
+          const section = document.getElementById(`view-${v}`);
+          if (section) section.classList.add('hidden');
+        });
+        const target = document.getElementById(`view-${viewName}`);
+        if (target) target.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.openStylistFlow = function () {
+        window.backToQuiz();
+        window.switchView('stylist');
+      };
+
+      window.quickStartOccasion = function (evento, humor) {
+        quizState.evento = evento;
+        quizState.humor = humor;
+        syncQuizChips('evento', evento);
+        syncQuizChips('humor', humor);
+        window.switchView('stylist');
+        window.generateLook(false);
+      };
+
+      function syncQuizChips(groupKey, activeValue) {
+        const group = document.querySelector(`[data-quiz="${groupKey}"]`);
+        if (!group) return;
+        group.querySelectorAll('.quiz-btn').forEach(btn => {
+          if (btn.getAttribute('data-val') === activeValue) {
+            btn.classList.add('chip-active');
+          } else {
+            btn.classList.remove('chip-active');
+          }
+        });
+      }
+
+      // =====================================================================
+      // 5. WEATHER (OPEN-METEO + SCENARIO PRESETS)
+      // =====================================================================
+      async function fetchLiveOpenMeteo() {
+        if (!navigator.geolocation) {
+          showToast('Geolocalização indisponível; mantendo cenário climático.', 'amber');
+          return;
+        }
+        showToast('Consultando Open-Meteo...', 'dark');
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            try {
+              const { latitude, longitude } = pos.coords;
+              const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto`;
+              const res = await fetch(url);
+              const data = await res.json();
+              const temp = Math.round(data.current_weather?.temperature ?? 20);
+              const min = Math.round(data.daily?.temperature_2m_min?.[0] ?? temp - 4);
+              const max = Math.round(data.daily?.temperature_2m_max?.[0] ?? temp + 5);
+              const rain = data.daily?.precipitation_probability_max?.[0] ?? 0;
+
+              currentWeather = {
+                id: temp >= 27 ? 'quente' : (temp <= 14 ? 'frio' : 'curitiba'),
+                label: `Tempo real • ${temp}°C (Mín ${min}° / Máx ${max}°, chuva ${rain}%)`,
+                short: `${temp}°C • Chuva ${rain}%`,
+                heroPill: `Ao vivo • ${temp}°C • Chuva ${rain}%`,
+                needsLayer: (max - min) >= 7 || temp < 19,
+                rainRisk: rain >= 40,
+                alert: `Clima ao vivo (${temp}°C, mín ${min}° / máx ${max}°, chuva ${rain}%): combinações ajustadas à temperatura e umidade.`
+              };
+
+              const heroPill = document.getElementById('hero-weather-pill');
+              if (heroPill) heroPill.innerHTML = `<span>📍</span><span>${currentWeather.heroPill}</span>`;
+              showToast(`Clima atualizado: ${currentWeather.short}`);
+            } catch (e) {
+              showToast('Falha ao ler Open-Meteo; mantendo cenário atual.', 'amber');
+            }
+          },
+          () => {
+            showToast('Permissão de localização negada; usando cenário selecionado.', 'amber');
+          }
+        );
+      }
+
+      window.handleWeatherChange = function (weatherKey) {
+        if (weatherKey === 'live') {
+          fetchLiveOpenMeteo();
+          return;
+        }
+        currentWeather = WEATHER_PROFILES[weatherKey] || WEATHER_PROFILES.curitiba;
+        const heroPill = document.getElementById('hero-weather-pill');
+        if (heroPill) {
+          heroPill.innerHTML = `<span>✨</span><span>${currentWeather.heroPill}</span>`;
+        }
+        showToast(`Clima atualizado: ${currentWeather.short}`);
+        const resultVisible = !document.getElementById('look-result-container').classList.contains('hidden');
+        if (resultVisible) {
+          window.generateLook(true);
+        }
+      };
+
+      // =====================================================================
+      // 6. MODALS: ADD PIECE (CAMERA VS GALLERY) & SETTINGS + BASE BODY PHOTO
+      // =====================================================================
+      window.openAddPieceModal = function () {
+        document.getElementById('add-piece-modal').classList.remove('hidden');
+      };
+
+      window.closeAddPieceModal = function () {
+        document.getElementById('add-piece-modal').classList.add('hidden');
+      };
+
+      window.triggerCameraCapture = function () {
+        const camInput = document.getElementById('camera-photo-input');
+        if (camInput) {
+          camInput.value = '';
+          camInput.click();
+        }
+      };
+
+      window.triggerGalleryUpload = function () {
+        const galInput = document.getElementById('gallery-photo-input');
+        if (galInput) {
+          galInput.value = '';
+          galInput.click();
+        }
+      };
+
+      window.dismissUploadBanner = function () {
+        const banner = document.getElementById('upload-status-banner');
+        const detail = document.getElementById('upload-status-detail');
+        if (detail) {
+          detail.textContent = '';
+          detail.classList.add('hidden');
+        }
+        if (banner) banner.classList.add('hidden');
+      };
+
+      window.openSettingsModal = function () {
+        document.getElementById('user-name-input').value = userName || '';
+        document.getElementById('api-key-input').value = getOpenAIKey();
+        document.getElementById('bg-removal-toggle').checked = bgRemovalEnabled;
+        renderBodyPhotoUI();
+        updateStorageMonitor();
+        document.getElementById('settings-modal').classList.remove('hidden');
+      };
+
+      window.closeSettingsModal = function () {
+        document.getElementById('settings-modal').classList.add('hidden');
+      };
+
+      window.saveSettings = function () {
+        const prevName = (userName || '').trim();
+        const nextName = (document.getElementById('user-name-input').value || '').trim();
+        const key = document.getElementById('api-key-input').value.trim();
+        bgRemovalEnabled = !!document.getElementById('bg-removal-toggle').checked;
+
+        userName = nextName;
+        if (nextName) {
+          safeSetStorage('closetai_user_name', nextName);
+        } else {
+          safeRemoveStorage('closetai_user_name');
+        }
+        renderPersonalizedGreeting();
+
+        try {
+          localStorage.setItem('closetai_bg_removal', bgRemovalEnabled ? '1' : '0');
+        } catch (e) {}
+
+        if (key) {
+          if (!key.startsWith('sk-')) {
+            showToast('Dica: chaves OpenAI costumam começar com sk-proj- ou sk-.', 'amber');
+          }
+          safeSetStorage('closetai_openai_key', key);
+          showToast(nextName ? `Pronto, ${nextName}! Modo OpenAI ativo.` : 'Configurações salvas! Modo OpenAI ativo.');
+        } else {
+          safeRemoveStorage('closetai_openai_key');
+          showToast(nextName ? `Que bom ter você aqui, ${nextName}!` : 'Configurações salvas! Modo Stylist Local ativo.');
+        }
+
+        if (nextName && nextName !== prevName && chatMessages.length > 0) {
+          chatMessages = [];
+          renderChatMessages();
+        }
+
+        updateApiBadge();
+        updateStorageMonitor();
+        window.closeSettingsModal();
+      };
+
+      function renderBodyPhotoUI() {
+        const statusEl = document.getElementById('body-photo-status');
+        const previewWrap = document.getElementById('body-photo-preview-wrap');
+        const previewImg = document.getElementById('body-photo-preview');
+        const uploadBox = document.getElementById('body-photo-upload-box');
+        if (!statusEl || !previewWrap || !previewImg || !uploadBox) return;
+
+        if (userBodyPhoto) {
+          statusEl.textContent = 'Salva localmente';
+          statusEl.className = 'text-[10px] font-semibold text-emerald-300';
+          previewImg.src = userBodyPhoto;
+          previewWrap.classList.remove('hidden');
+          uploadBox.classList.add('hidden');
+        } else {
+          statusEl.textContent = 'Não definida';
+          statusEl.className = 'text-[10px] font-semibold text-zinc-400';
+          previewImg.src = '';
+          previewWrap.classList.add('hidden');
+          uploadBox.classList.remove('hidden');
+        }
+      }
+
+      // Safe image normalization supporting File, Blob, or Data URL
+      function normalizeImageToDataUrl(sourceInput, maxSize = 1024, mimeType = 'image/jpeg', quality = 0.82) {
+        return new Promise((resolve, reject) => {
+          let srcUrl = '';
+          let revokeNeeded = false;
+
+          try {
+            if (typeof sourceInput === 'string') {
+              srcUrl = sourceInput;
+            } else if (sourceInput instanceof Blob || sourceInput instanceof File) {
+              srcUrl = URL.createObjectURL(sourceInput);
+              revokeNeeded = true;
+            } else {
+              reject(new Error('Fonte de imagem inválida'));
+              return;
+            }
+          } catch (err) {
+            reject(new Error('Falha ao preparar URL da imagem'));
+            return;
+          }
+
+          const img = new Image();
+          img.onload = () => {
+            try {
+              if (revokeNeeded) URL.revokeObjectURL(srcUrl);
+              const naturalW = img.naturalWidth || img.width || maxSize;
+              const naturalH = img.naturalHeight || img.height || maxSize;
+              let w = naturalW;
+              let h = naturalH;
+
+              if (w > h && w > maxSize) {
+                h = Math.max(1, Math.round((h * maxSize) / w));
+                w = maxSize;
+              } else if (h >= w && h > maxSize) {
+                w = Math.max(1, Math.round((w * maxSize) / h));
+                h = maxSize;
+              }
+
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const output = canvas.toDataURL(mimeType, quality);
+              resolve(output);
+            } catch (canvasErr) {
+              reject(new Error('Falha ao desenhar imagem no canvas'));
+            }
+          };
+          img.onerror = () => {
+            if (revokeNeeded) {
+              try { URL.revokeObjectURL(srcUrl); } catch (e) {}
+            }
+            reject(new Error('Formato de imagem não suportado pelo navegador'));
+          };
+          img.src = srcUrl;
+        });
+      }
+
+      window.handleBodyPhotoUpload = async function (event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        try {
+          const normalized = await normalizeImageToDataUrl(file, 720, 'image/jpeg', 0.8);
+          if (safeSetStorage('closetai_user_body_photo', normalized)) {
+            userBodyPhoto = normalized;
+            renderBodyPhotoUI();
+            refreshTryOnAvailability();
+            showToast('Foto base salva no seu Perfil Visual!');
+          }
+        } catch (err) {
+          showToast('Não foi possível processar a foto base.', 'amber');
+        } finally {
+          event.target.value = '';
+        }
+      };
+
+      window.removeBodyPhoto = function () {
+        userBodyPhoto = '';
+        currentTryOnImage = '';
+        safeRemoveStorage('closetai_user_body_photo');
+        renderBodyPhotoUI();
+        resetTryOnStateForNewLook();
+        showToast('Foto base removida.');
+      };
+
+      window.resetDemoWardrobe = function () {
+        wardrobe = JSON.parse(JSON.stringify(DEFAULT_WARDROBE));
+        safeSetStorage('closetai_v4_wardrobe', JSON.stringify(wardrobe));
+        renderWardrobe();
+        window.closeSettingsModal();
+        showToast('Acervo inicial de 12 peças restaurado!');
+      };
+
+      // =====================================================================
+      // 7. WARDROBE RENDERING & RESILIENT PHOTO / QUICK ADD PIPELINE
+      // =====================================================================
+      function renderWardrobe() {
+        const grid = document.getElementById('wardrobe-grid');
+        const empty = document.getElementById('empty-wardrobe');
+        const count = document.getElementById('item-count');
+        const homeCount = document.getElementById('home-item-count');
+        const anchorSelect = document.getElementById('anchor-piece-select');
+
+        if (count) count.textContent = wardrobe.length;
+        if (homeCount) homeCount.textContent = wardrobe.length;
+
+        if (anchorSelect) {
+          const prev = anchorSelect.value;
+          anchorSelect.innerHTML = '<option value="" class="bg-zinc-900">✨ Deixar a IA escolher tudo livremente</option>';
+          wardrobe.filter(i => !i.inLaundry).forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.className = 'bg-zinc-900';
+            opt.textContent = `${item.nome} (${item.cor})`;
+            anchorSelect.appendChild(opt);
+          });
+          if ([...anchorSelect.options].some(o => o.value === prev)) {
+            anchorSelect.value = prev;
+          }
+        }
+
+        const filtered = currentFilter === 'todas'
+          ? wardrobe
+          : wardrobe.filter(item => item.categoria === currentFilter);
+
+        if (!filtered.length) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+
+        empty.classList.add('hidden');
+        grid.innerHTML = filtered.map(item => `
+          <div class="relative glass-card-dark rounded-2xl p-2.5 flex flex-col justify-between transition ${item.inLaundry ? 'opacity-55' : 'hover:border-amber-400/35'}">
+            <div class="relative aspect-square bg-[#F6F3EE] rounded-xl overflow-hidden flex items-center justify-center p-2">
+              <img src="${item.image}" alt="${item.nome}" class="max-h-full max-w-full object-contain ${item.inLaundry ? 'grayscale' : ''}" />
+              <button type="button" onclick="window.toggleLaundry('${item.id}', event)" title="${item.inLaundry ? 'Marcar como limpa' : 'Enviar para lavanderia'}" class="absolute top-1.5 left-1.5 w-7 h-7 rounded-full bg-zinc-900/85 text-white border border-white/15 shadow text-xs flex items-center justify-center active:scale-90 transition">
+                ${item.inLaundry ? '🧺' : '✨'}
+              </button>
+              <button type="button" onclick="window.deletePiece('${item.id}', event)" title="Excluir peça" class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-zinc-900/85 text-zinc-300 hover:text-red-400 border border-white/15 shadow text-[11px] flex items-center justify-center active:scale-90 transition">
+                ✕
+              </button>
+              ${item.inLaundry ? `<span class="absolute bottom-1.5 px-2 py-0.5 rounded-full bg-zinc-950/90 text-amber-200 text-[9px] font-bold uppercase tracking-wider">Lavanderia</span>` : ''}
+            </div>
+            <div class="pt-2 px-0.5">
+              <p class="text-[11px] font-bold text-zinc-100 leading-snug line-clamp-1">${item.nome}</p>
+              <p class="text-[10px] text-zinc-400 truncate mt-0.5">${item.cor} • ${item.tecido}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      window.filterWardrobe = function (cat, btnEl) {
+        currentFilter = cat;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('chip-active'));
+        if (btnEl) btnEl.classList.add('chip-active');
+        renderWardrobe();
+      };
+
+      window.toggleLaundry = function (id, e) {
+        if (e) e.stopPropagation();
+        const item = wardrobe.find(p => p.id === id);
+        if (!item) return;
+        item.inLaundry = !item.inLaundry;
+        safeSetStorage('closetai_v4_wardrobe', JSON.stringify(wardrobe));
+        renderWardrobe();
+        showToast(item.inLaundry ? `🧺 "${item.nome}" na lavanderia` : `✨ "${item.nome}" disponível`);
+      };
+
+      window.deletePiece = function (id, e) {
+        if (e) e.stopPropagation();
+        wardrobe = wardrobe.filter(p => p.id !== id);
+        safeSetStorage('closetai_v4_wardrobe', JSON.stringify(wardrobe));
+        renderWardrobe();
+        showToast('Peça removida do armário.');
+      };
+
+      window.handleQuickAddPiece = function (event) {
+        event.preventDefault();
+        const name = document.getElementById('quick-name').value.trim();
+        const category = document.getElementById('quick-category').value;
+        const [colorName, colorHex] = document.getElementById('quick-color').value.split('|');
+        const fabric = document.getElementById('quick-fabric').value.trim() || 'Algodão';
+
+        const shapeByCategory = {
+          parte_cima: 'camisa',
+          parte_baixo: 'calca_alfaiataria',
+          peca_unica: 'vestido_midi',
+          terceira_peca: 'blazer',
+          calcado: 'scarpin',
+          bolsa: 'bolsa'
+        };
+
+        const newPiece = {
+          id: 'custom_' + Date.now(),
+          nome: name,
+          categoria: category,
+          cor: colorName,
+          tecido: fabric,
+          formalidade: 3,
+          caimento: 'reta',
+          salto: category === 'calcado' ? false : undefined,
+          clima: ['quente', 'curitiba', 'frio'],
+          resistenteChuva: true,
+          inLaundry: false,
+          image: createGarmentSVG(shapeByCategory[category] || 'tshirt', colorHex)
+        };
+
+        wardrobe.unshift(newPiece);
+        safeSetStorage('closetai_v4_wardrobe', JSON.stringify(wardrobe));
+        renderWardrobe();
+        window.closeAddPieceModal();
+        event.target.reset();
+        window.switchView('closet');
+        showToast(`"${name}" adicionada ao seu armário!`);
+      };
+
+      function buildSmartLocalCatalogFallback(file, originSource) {
+        const rawBase = (file?.name || '').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        const lower = rawBase.toLowerCase();
+        const isGenericName = !rawBase || /^(img|pxl|dsc|photo|image|camera|screenshot)[_\s-]?\d*/i.test(rawBase);
+
+        let categoria = 'parte_cima';
+        let nome = !isGenericName ? rawBase.slice(0, 28) : (originSource === 'câmera' ? 'Peça da Câmera' : 'Peça do Acervo');
+        let tecido = 'Algodão / Misto';
+
+        if (lower.includes('vestido') || lower.includes('dress') || lower.includes('macaquinho')) {
+          categoria = 'peca_unica';
+          tecido = 'Viscose';
+        } else if (lower.includes('calca') || lower.includes('calça') || lower.includes('jeans') || lower.includes('saia') || lower.includes('short')) {
+          categoria = 'parte_baixo';
+          tecido = lower.includes('jeans') ? 'Jeans' : 'Alfaiataria';
+        } else if (lower.includes('blazer') || lower.includes('casaco') || lower.includes('jaqueta') || lower.includes('cardiga') || lower.includes('cardigã')) {
+          categoria = 'terceira_peca';
+          tecido = lower.includes('jeans') ? 'Jeans' : 'Alfaiataria';
+        } else if (lower.includes('tenis') || lower.includes('tênis') || lower.includes('sapato') || lower.includes('bota') || lower.includes('scarpin') || lower.includes('sandalia') || lower.includes('sandália')) {
+          categoria = 'calcado';
+          tecido = 'Couro / Sintético';
+        } else if (lower.includes('bolsa') || lower.includes('bag')) {
+          categoria = 'bolsa';
+          tecido = 'Couro';
+        } else if (lower.includes('linho')) {
+          tecido = 'Linho';
+        } else if (lower.includes('trico') || lower.includes('tricô')) {
+          tecido = 'Tricô';
+        }
+
+        return {
+          nome,
+          categoria,
+          cor: 'A definir / Variada',
+          tecido,
+          formalidade: 3,
+          caimento: 'reta'
+        };
+      }
+
+      async function catalogGarmentWithOpenAI(dataUrl, apiKey) {
+        const prompt = `Analise a peça de roupa nesta imagem e retorne APENAS um JSON válido com esta estrutura exata:
+{
+  "nome": "Nome curto da peça em português",
+  "categoria": "parte_cima | parte_baixo | peca_unica | terceira_peca | calcado | bolsa",
+  "cor": "Cor principal",
+  "tecido": "Tecido aparente",
+  "formalidade": 3,
+  "caimento": "justa | reta | ampla | fluida"
+}`;
+
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            response_format: { type: 'json_object' },
+            temperature: 0.2,
+            messages: [
+              {
+                role: 'user',
+                content: [
+                  { type: 'text', text: prompt },
+                  { type: 'image_url', image_url: { url: dataUrl, detail: 'low' } }
+                ]
+              }
+            ]
+          })
+        });
+
+        const json = await res.json();
+        if (json.error) {
+          throw new Error(json.error.message || 'Erro retornado pela OpenAI');
+        }
+        const content = json.choices?.[0]?.message?.content;
+        if (!content) {
+          throw new Error('Resposta vazia da OpenAI');
+        }
+        return JSON.parse(content);
+      }
+
+      window.handleRealPhotoUpload = async function (event, originSource = 'upload') {
+        const files = Array.from(event.target.files || []);
+        event.target.value = '';
+        if (!files.length) return;
+
+        window.closeAddPieceModal();
+        window.switchView('closet');
+
+        const banner = document.getElementById('upload-status-banner');
+        const spinner = document.getElementById('upload-spinner');
+        const titleEl = document.getElementById('upload-status-title');
+        const subEl = document.getElementById('upload-status-sub');
+        const detailEl = document.getElementById('upload-status-detail');
+
+        banner.classList.remove('hidden');
+        if (spinner) spinner.classList.remove('hidden');
+        if (detailEl) {
+          detailEl.textContent = '';
+          detailEl.classList.add('hidden');
+        }
+
+        const notes = [];
+        let savedCount = 0;
+
+        for (let idx = 0; idx < files.length; idx++) {
+          const file = files[idx];
+          titleEl.textContent = files.length > 1
+            ? `Processando foto ${idx + 1} de ${files.length} (${originSource})...`
+            : `Processando foto da ${originSource}...`;
+
+          try {
+            // Step 1: Normalize heavy mobile camera photo up to 1024px safely
+            subEl.textContent = 'Normalizando resolução e orientação da foto (até 1024px)...';
+            let workingDataUrl = await normalizeImageToDataUrl(file, 1024, 'image/jpeg', 0.84);
+
+            // Step 2: Optional client-side background removal with safe fallback
+            if (bgRemovalEnabled && typeof window.__removeBackgroundFn === 'function') {
+              subEl.textContent = 'Tentando remover o fundo automaticamente...';
+              try {
+                const bgRemovedBlob = await window.__removeBackgroundFn(workingDataUrl);
+                workingDataUrl = await normalizeImageToDataUrl(bgRemovedBlob, 640, 'image/png', 0.88);
+              } catch (bgErr) {
+                notes.push(`Fundo mantido na foto ${idx + 1} (recorte automático indisponível).`);
+              }
+            }
+
+            // Step 3: Compact thumbnail for localStorage safety
+            const storedImage = await normalizeImageToDataUrl(workingDataUrl, 520, 'image/jpeg', 0.8);
+
+            // Step 4: Analyze with OpenAI if configured, with smart local fallback on any error
+            let meta = buildSmartLocalCatalogFallback(file, originSource);
+            const apiKey = getOpenAIKey();
+            if (apiKey) {
+              subEl.textContent = 'Catalogando atributos da peça com OpenAI...';
+              try {
+                const aiMeta = await catalogGarmentWithOpenAI(storedImage, apiKey);
+                const validCats = ['parte_cima', 'parte_baixo', 'peca_unica', 'terceira_peca', 'calcado', 'bolsa'];
+                meta = {
+                  nome: (aiMeta.nome || meta.nome).toString().slice(0, 32),
+                  categoria: validCats.includes(aiMeta.categoria) ? aiMeta.categoria : meta.categoria,
+                  cor: (aiMeta.cor || meta.cor).toString().slice(0, 24),
+                  tecido: (aiMeta.tecido || meta.tecido).toString().slice(0, 24),
+                  formalidade: Number(aiMeta.formalidade) || 3,
+                  caimento: aiMeta.caimento || 'reta'
+                };
+              } catch (aiErr) {
+                notes.push(`Foto ${idx + 1} salva com catálogo local (OpenAI: ${aiErr.message}).`);
+              }
+            }
+
+            const newPiece = {
+              id: 'photo_' + Date.now() + '_' + idx,
+              nome: meta.nome,
+              categoria: meta.categoria,
+              cor: meta.cor,
+              tecido: meta.tecido,
+              formalidade: meta.formalidade,
+              caimento: meta.caimento,
+              clima: ['quente', 'curitiba', 'frio'],
+              resistenteChuva: true,
+              inLaundry: false,
+              image: storedImage
+            };
+
+            wardrobe.unshift(newPiece);
+            if (safeSetStorage('closetai_v4_wardrobe', JSON.stringify(wardrobe))) {
+              savedCount++;
+              renderWardrobe();
+            } else {
+              wardrobe.shift();
+              notes.push(`Não foi possível salvar foto ${idx + 1} por limite de armazenamento local.`);
+            }
+          } catch (fileErr) {
+            notes.push(`Erro na foto ${idx + 1}: ${fileErr.message || 'arquivo inválido'}.`);
+          }
+        }
+
+        if (spinner) spinner.classList.add('hidden');
+        if (savedCount > 0) {
+          titleEl.textContent = savedCount === 1
+            ? 'Peça salva no seu armário!'
+            : `${savedCount} peças salvas no seu armário!`;
+          subEl.textContent = notes.length
+            ? 'Salva com aviso de contingência — veja os detalhes abaixo:'
+            : 'Pronta para entrar nas combinações de looks.';
+          showToast(savedCount === 1 ? 'Peça adicionada ao armário!' : `${savedCount} peças adicionadas!`);
+        } else {
+          titleEl.textContent = 'Não foi possível concluir o envio';
+          subEl.textContent = 'Veja o motivo abaixo ou tente novamente com outra foto/cadastro rápido:';
+          showToast('Falha ao processar a foto; confira o aviso no armário.', 'amber');
+        }
+
+        if (notes.length && detailEl) {
+          detailEl.textContent = notes.join(' ');
+          detailEl.classList.remove('hidden');
+        } else if (savedCount > 0) {
+          setTimeout(() => window.dismissUploadBanner(), 2200);
+        }
+      };
+
+      // =====================================================================
+      // 8. QUIZ & OUTFIT ENGINE (OPENAI + LOCAL FALLBACK)
+      // =====================================================================
+      window.selectQuizOption = function (btn, key, value) {
+        quizState[key] = value;
+        if (btn && btn.parentElement) {
+          btn.parentElement.querySelectorAll('.quiz-btn').forEach(b => b.classList.remove('chip-active'));
+          btn.classList.add('chip-active');
+        }
+      };
+
+      function scoreItem(item, anchorItem) {
+        let score = Math.random() * 2.5;
+        const targetFormality = {
+          'Trabalho / Reunião': 4,
+          'Jantar / Date': 4,
+          'Almoço / Café': 3,
+          'Dia a dia / Passeio': 2
+        }[quizState.evento] || 3;
+
+        score += (5 - Math.abs((item.formalidade || 3) - targetFormality)) * 2;
+
+        if (quizState.humor === 'Poderosa / Ousada') {
+          if (['Verde Oliva', 'Preto', 'Caramelo', 'Estampado Floral'].includes(item.cor)) score += 3;
+          if (item.salto === true) score += 3;
+        } else if (quizState.humor === 'Básica e segura') {
+          if (['Off-White', 'Branco', 'Bege Areia', 'Azul Médio', 'Preto'].includes(item.cor)) score += 3;
+        } else if (quizState.humor === 'Quero conforto total') {
+          if (['Algodão', 'Malha', 'Viscose', 'Tricô Modal', 'Jeans'].includes(item.tecido)) score += 3;
+          if (item.salto === false) score += 4;
+        } else if (quizState.humor === 'Arrumada sem esforço') {
+          if (['Linho', 'Alfaiataria', 'Cetim'].includes(item.tecido)) score += 2.5;
+        }
+
+        if (quizState.corpo === 'Só sapato baixo / tênis' && item.categoria === 'calcado') {
+          score += item.salto === false ? 15 : -15;
+        }
+        if (quizState.corpo === 'Conforto na barriga') {
+          if (['ampla', 'fluida', 'solta'].includes(item.caimento)) score += 4;
+          if (item.caimento === 'justa') score -= 3;
+        }
+        if (quizState.corpo === 'Marcar a cintura') {
+          if (['justa', 'fluida', 'estruturada'].includes(item.caimento)) score += 3;
+        }
+
+        if (currentWeather.id === 'quente') {
+          if (['Linho', 'Algodão', 'Viscose', 'Cetim'].includes(item.tecido)) score += 3;
+          if (item.tecido === 'Tricô Modal') score -= 3;
+        } else if (currentWeather.id === 'frio') {
+          if (['Tricô Modal', 'Alfaiataria', 'Jeans', 'Couro'].includes(item.tecido)) score += 3;
+        }
+
+        if (currentWeather.rainRisk && item.resistenteChuva === false) {
+          score -= 6;
+        }
+
+        if (anchorItem) {
+          if (anchorItem.caimento === 'ampla' && item.caimento === 'justa') score += 3.5;
+          if (anchorItem.caimento === 'justa' && ['ampla', 'fluida'].includes(item.caimento)) score += 3.5;
+        }
+
+        return score;
+      }
+
+      function pickBest(pool, anchorItem = null, excludeId = null) {
+        const candidates = pool.filter(i => i.id !== excludeId);
+        if (!candidates.length) return null;
+        candidates.sort((a, b) => scoreItem(b, anchorItem) - scoreItem(a, anchorItem));
+        return candidates[0];
+      }
+
+      function buildLocalLook(forceVariation = false) {
+        const available = wardrobe.filter(i => !i.inLaundry);
+        const anchorId = document.getElementById('anchor-piece-select').value;
+        const anchorItem = anchorId ? available.find(i => i.id === anchorId) : null;
+
+        const tops = available.filter(i => i.categoria === 'parte_cima');
+        const bottoms = available.filter(i => i.categoria === 'parte_baixo');
+        const dresses = available.filter(i => i.categoria === 'peca_unica');
+        const layers = available.filter(i => i.categoria === 'terceira_peca');
+        const shoes = available.filter(i => i.categoria === 'calcado');
+        const bags = available.filter(i => i.categoria === 'bolsa');
+
+        let selected = {
+          peca_unica: null,
+          parte_cima: null,
+          parte_baixo: null,
+          terceira_peca: null,
+          calcado: null,
+          bolsa: null
+        };
+
+        let useDress = false;
+        if (anchorItem) {
+          if (anchorItem.categoria === 'peca_unica') {
+            useDress = true;
+            selected.peca_unica = anchorItem;
+          } else if (anchorItem.categoria in selected) {
+            selected[anchorItem.categoria] = anchorItem;
+          }
+        } else if (dresses.length > 0 && tops.length > 0 && bottoms.length > 0) {
+          useDress = currentWeather.id !== 'frio' && Math.random() < 0.32;
+        } else if (dresses.length > 0 && (!tops.length || !bottoms.length)) {
+          useDress = true;
+        }
+
+        if (useDress) {
+          if (!selected.peca_unica) selected.peca_unica = pickBest(dresses, anchorItem);
+        } else {
+          if (!selected.parte_cima) selected.parte_cima = pickBest(tops, selected.parte_baixo || anchorItem);
+          if (!selected.parte_baixo) selected.parte_baixo = pickBest(bottoms, selected.parte_cima || anchorItem);
+        }
+
+        if (!selected.terceira_peca && currentWeather.needsLayer && layers.length > 0) {
+          selected.terceira_peca = pickBest(layers, selected.parte_cima || selected.peca_unica);
+        }
+
+        if (!selected.calcado) selected.calcado = pickBest(shoes, selected.parte_baixo || selected.peca_unica);
+        if (!selected.bolsa) selected.bolsa = pickBest(bags, selected.calcado);
+
+        const sig = Object.values(selected).filter(Boolean).map(i => i.id).join('-');
+        if (forceVariation && sig === lastLookSignature && available.length > 4) {
+          if (selected.parte_cima && tops.length > 1) {
+            selected.parte_cima = pickBest(tops, selected.parte_baixo, selected.parte_cima.id);
+          } else if (selected.parte_baixo && bottoms.length > 1) {
+            selected.parte_baixo = pickBest(bottoms, selected.parte_cima, selected.parte_baixo.id);
+          }
+        }
+        lastLookSignature = Object.values(selected).filter(Boolean).map(i => i.id).join('-');
+
+        const titlesByMood = {
+          'Arrumada sem esforço': 'Elegância Descomplicada & Atual',
+          'Básica e segura': 'Clássico Atemporal Bem Cortado',
+          'Poderosa / Ousada': 'Presença Marcante com Equilíbrio',
+          'Quero conforto total': 'Conforto Sofisticado para o Dia'
+        };
+
+        const mainPiece = selected.peca_unica || selected.parte_cima;
+        const bottomPiece = selected.parte_baixo;
+
+        let explanation = `Combinamos ${mainPiece ? mainPiece.nome.toLowerCase() : 'peças leves'}`;
+        if (bottomPiece) explanation += ` com ${bottomPiece.nome.toLowerCase()}`;
+        explanation += ` para ${currentWeather.short} e o mood "${quizState.humor.toLowerCase()}" em ${quizState.evento.toLowerCase()}.`;
+
+        let tip = '✨ Truque de styling: ';
+        if (quizState.corpo === 'Marcar a cintura') {
+          tip += 'Coloque a parte de cima por dentro do cós (ou faça o truque da ponta frontal presa) para valorizar a cintura e alongar.';
+        } else if (quizState.corpo === 'Conforto na barriga') {
+          tip += 'Mantenha o caimento fluido solto na região abdominal e, se houver terceira peça, use aberta para criar linhas verticais.';
+        } else if (selected.terceira_peca) {
+          tip += `Dobre levemente as mangas de "${selected.terceira_peca.nome}" até o antebraço para trazer leveza imediata.`;
+        } else {
+          tip += 'Finalize com acessórios discretos e ajuste barras ou mangas para um acabamento intencional.';
+        }
+
+        return {
+          titulo: titlesByMood[quizState.humor] || 'Look Sob Medida',
+          slots: {
+            peca_unica: selected.peca_unica?.id || null,
+            parte_cima: selected.parte_cima?.id || null,
+            parte_baixo: selected.parte_baixo?.id || null,
+            terceira_peca: selected.terceira_peca?.id || null,
+            calcado: selected.calcado?.id || null,
+            bolsa: selected.bolsa?.id || null
+          },
+          explanation,
+          tip,
+          climateAlert: currentWeather.alert
+        };
+      }
+
+      async function generateLookWithOpenAI(available, apiKey) {
+        const anchorId = document.getElementById('anchor-piece-select').value;
+        const catalog = available.map(({ image, ...rest }) => rest);
+        const recentIds = lookHistory.slice(0, 5).map(h => h.pieceIds);
+
+        const prompt = `Você é uma Personal Stylist sênior. Monte um look usando EXCLUSIVAMENTE os IDs do acervo abaixo.
+Contexto:
+- Ocasião: ${quizState.evento}
+- Humor: ${quizState.humor}
+- Conforto/Silhueta: ${quizState.corpo}
+- Clima: ${currentWeather.label}
+- Peça obrigatória: ${anchorId || 'Nenhuma'}
+- Looks usados recentemente (evite repetir exatamente): ${JSON.stringify(recentIds)}
+
+Acervo disponível: ${JSON.stringify(catalog)}
+
+Retorne APENAS JSON válido neste formato:
+{
+  "titulo": "Título editorial do look",
+  "slots": {
+    "peca_unica": "id ou null",
+    "parte_cima": "id ou null",
+    "parte_baixo": "id ou null",
+    "terceira_peca": "id ou null",
+    "calcado": "id ou null",
+    "bolsa": "id ou null"
+  },
+  "explanation": "Por que funciona (máx 2 frases)",
+  "tip": "✨ Truque de styling prático",
+  "climateAlert": "Nota sobre o clima"
+}`;
+
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            response_format: { type: 'json_object' },
+            temperature: 0.7,
+            messages: [
+              { role: 'system', content: 'Responda apenas com JSON válido em português.' },
+              { role: 'user', content: prompt }
+            ]
+          })
+        });
+
+        const json = await res.json();
+        if (json.error) throw new Error(json.error.message || 'Erro OpenAI');
+        const content = json.choices?.[0]?.message?.content;
+        if (!content) throw new Error('Resposta vazia');
+        return JSON.parse(content);
+      }
+
+      window.generateLook = async function (forceVariation = false) {
+        const available = wardrobe.filter(i => !i.inLaundry);
+        if (available.length < 2) {
+          showToast('Deixe pelo menos 2 peças limpas no armário para montar um look!', 'amber');
+          window.switchView('closet');
+          return;
+        }
+
+        const quizBox = document.getElementById('quiz-container');
+        const resultBox = document.getElementById('look-result-container');
+        const loadingBox = document.getElementById('stylist-loading');
+
+        quizBox.classList.add('hidden');
+        resultBox.classList.add('hidden');
+        loadingBox.classList.remove('hidden');
+
+        const apiKey = getOpenAIKey();
+        if (apiKey) {
+          try {
+            document.getElementById('loading-subtitle').textContent = 'Consultando OpenAI (gpt-4o-mini) com seu guarda-roupa...';
+            currentLook = await generateLookWithOpenAI(available, apiKey);
+          } catch (err) {
+            currentLook = buildLocalLook(forceVariation);
+          }
+        } else {
+          document.getElementById('loading-subtitle').textContent = 'Analisando clima, silhueta e cartela de cores...';
+          await new Promise(r => setTimeout(r, 380));
+          currentLook = buildLocalLook(forceVariation);
+        }
+
+        loadingBox.classList.add('hidden');
+        resetTryOnStateForNewLook();
+        renderFlatLay(currentLook);
+      };
+
+      window.backToQuiz = function () {
+        document.getElementById('look-result-container').classList.add('hidden');
+        document.getElementById('stylist-loading').classList.add('hidden');
+        document.getElementById('quiz-container').classList.remove('hidden');
+      };
+
+      // =====================================================================
+      // 9. FLAT LAY & SINGLE PIECE SWAP
+      // =====================================================================
+      function renderFlatLay(look) {
+        const resultBox = document.getElementById('look-result-container');
+        resultBox.classList.remove('hidden');
+
+        document.getElementById('look-title').textContent = look.titulo;
+        document.getElementById('look-weather-tag').textContent = currentWeather.short;
+        document.getElementById('look-explanation').textContent = look.explanation;
+        document.getElementById('look-tip').textContent = look.tip;
+        document.getElementById('look-climate-alert').textContent = `🌤️ ${look.climateAlert}`;
+
+        const board = document.getElementById('flatlay-board');
+        const slotDefs = [
+          { key: 'peca_unica', label: 'Peça Única', cat: 'peca_unica' },
+          { key: 'parte_cima', label: 'Parte de Cima', cat: 'parte_cima' },
+          { key: 'parte_baixo', label: 'Parte de Baixo', cat: 'parte_baixo' },
+          { key: 'terceira_peca', label: 'Terceira Peça', cat: 'terceira_peca' },
+          { key: 'calcado', label: 'Calçado', cat: 'calcado' },
+          { key: 'bolsa', label: 'Bolsa', cat: 'bolsa' }
+        ];
+
+        board.innerHTML = '';
+        slotDefs.forEach(slot => {
+          const pieceId = look.slots?.[slot.key];
+          if (!pieceId) return;
+          const item = wardrobe.find(w => w.id === pieceId);
+          if (!item) return;
+
+          const alternativesCount = wardrobe.filter(w => !w.inLaundry && w.categoria === slot.cat && w.id !== item.id).length;
+
+          board.innerHTML += `
+            <div class="bg-[#F6F3EE] rounded-2xl p-3 border border-white/20 flex flex-col justify-between relative">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[9px] font-bold uppercase tracking-wider text-stone-500">${slot.label}</span>
+                ${alternativesCount > 0 ? `
+                  <button type="button" onclick="window.swapSinglePiece('${slot.key}', '${slot.cat}', '${item.id}')" title="Trocar só esta peça" class="text-[10px] bg-zinc-900 hover:bg-amber-700 text-white px-2 py-0.5 rounded-full transition active:scale-90 flex items-center gap-1 font-semibold">
+                    <span>🔄</span>
+                    <span>Trocar</span>
+                  </button>
+                ` : ''}
+              </div>
+
+              <div class="h-28 flex items-center justify-center my-1.5">
+                <img src="${item.image}" alt="${item.nome}" class="max-h-full max-w-full object-contain" />
+              </div>
+
+              <div>
+                <p class="text-[11px] font-bold text-stone-900 leading-tight line-clamp-1">${item.nome}</p>
+                <p class="text-[10px] text-stone-500 mt-0.5">${item.cor} • ${item.tecido}</p>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      window.swapSinglePiece = function (slotKey, category, currentPieceId) {
+        const alternatives = wardrobe.filter(
+          w => !w.inLaundry && w.categoria === category && w.id !== currentPieceId
+        );
+        if (!alternatives.length) {
+          showToast('Não há outra peça limpa nesta categoria.', 'amber');
+          return;
+        }
+        alternatives.sort((a, b) => scoreItem(b) - scoreItem(a));
+        const chosen = alternatives[0];
+        currentLook.slots[slotKey] = chosen.id;
+        currentLook.explanation = `Peça atualizada para "${chosen.nome}" (${chosen.cor}), mantendo a harmonia para ${quizState.evento.toLowerCase()}.`;
+
+        renderFlatLay(currentLook);
+        if (currentTryOnImage) {
+          document.getElementById('btn-try-on-label').textContent = 'Atualizar no meu corpo';
+          document.getElementById('tryon-helper-text').textContent = 'Você trocou uma peça do look. Clique abaixo para atualizar a visualização no seu corpo.';
+        }
+        showToast(`🔄 Peça trocada por ${chosen.nome}`);
+      };
+
+      // =====================================================================
+      // 10. VIRTUAL TRY-ON ("VER NO MEU CORPO")
+      // =====================================================================
+      function resetTryOnStateForNewLook() {
+        currentTryOnImage = '';
+        document.getElementById('tryon-loading').classList.add('hidden');
+        document.getElementById('tryon-result-box').classList.add('hidden');
+        document.getElementById('tryon-view-switcher').classList.add('hidden');
+        document.getElementById('tryon-view-switcher').classList.remove('flex');
+        document.getElementById('btn-try-on').classList.remove('hidden');
+        document.getElementById('btn-try-on-label').textContent = 'Ver no meu corpo';
+        window.setTryOnPreviewMode('flatlay');
+        refreshTryOnAvailability();
+      }
+
+      function refreshTryOnAvailability() {
+        const helper = document.getElementById('tryon-helper-text');
+        if (!helper) return;
+        if (userBodyPhoto) {
+          helper.textContent = 'Sua foto base está pronta. Gere uma visualização com as peças selecionadas deste look.';
+        } else {
+          helper.textContent = 'Envie sua foto base em Configurações (⚙️) para vestir nela ou teste agora com silhueta de demonstração.';
+        }
+      }
+
+      window.setTryOnPreviewMode = function (mode) {
+        const board = document.getElementById('flatlay-board');
+        const resultBox = document.getElementById('tryon-result-box');
+        const btnFlat = document.getElementById('btn-show-flatlay');
+        const btnBody = document.getElementById('btn-show-body');
+
+        if (!currentTryOnImage || mode === 'flatlay') {
+          board.classList.remove('hidden');
+          resultBox.classList.add('hidden');
+          if (btnFlat && btnBody) {
+            btnFlat.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/15 text-white transition';
+            btnBody.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold text-zinc-400 hover:text-white transition';
+          }
+          return;
+        }
+
+        board.classList.add('hidden');
+        resultBox.classList.remove('hidden');
+        if (btnFlat && btnBody) {
+          btnBody.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-gradient-to-r from-amber-500 to-purple-600 text-white transition';
+          btnFlat.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold text-zinc-300 hover:text-white transition';
+        }
+      };
+
+      function getSelectedLookPieces() {
+        if (!currentLook || !currentLook.slots) return [];
+        const order = ['peca_unica', 'parte_cima', 'parte_baixo', 'terceira_peca', 'calcado', 'bolsa'];
+        return order
+          .map(key => {
+            const id = currentLook.slots[key];
+            if (!id) return null;
+            const item = wardrobe.find(w => w.id === id);
+            return item ? { slot: key, item } : null;
+          })
+          .filter(Boolean);
+      }
+
+      function loadImageElement(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      }
+
+      async function buildSimulatedTryOnCanvas(selectedEntries) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 540;
+        canvas.height = 720;
+        const ctx = canvas.getContext('2d');
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 540, 720);
+        bgGrad.addColorStop(0, '#14121A');
+        bgGrad.addColorStop(0.55, '#0D0D11');
+        bgGrad.addColorStop(1, '#1A120E');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 540, 720);
+
+        const glow = ctx.createRadialGradient(270, 320, 30, 270, 320, 250);
+        glow.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
+        glow.addColorStop(0.6, 'rgba(147, 51, 234, 0.14)');
+        glow.addColorStop(1, 'rgba(9, 9, 11, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 540, 720);
+
+        if (userBodyPhoto) {
+          try {
+            const userImg = await loadImageElement(userBodyPhoto);
+            const maxW = 460;
+            const maxH = 550;
+            const scale = Math.min(maxW / userImg.width, maxH / userImg.height);
+            const drawW = userImg.width * scale;
+            const drawH = userImg.height * scale;
+            const drawX = (540 - drawW) / 2;
+            const drawY = 30 + (maxH - drawH) / 2;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(drawX, drawY, drawW, drawH, 24);
+            ctx.clip();
+            ctx.drawImage(userImg, drawX, drawY, drawW, drawH);
+            ctx.restore();
+          } catch (e) {}
+        } else {
+          ctx.strokeStyle = 'rgba(253, 230, 138, 0.5)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(270, 128, 34, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(270, 164);
+          ctx.lineTo(270, 390);
+          ctx.moveTo(195, 205);
+          ctx.quadraticCurveTo(270, 185, 345, 205);
+          ctx.lineTo(365, 330);
+          ctx.moveTo(270, 390);
+          ctx.lineTo(222, 570);
+          ctx.moveTo(270, 390);
+          ctx.lineTo(318, 570);
+          ctx.stroke();
+        }
+
+        const railItems = selectedEntries.slice(0, 5);
+        if (railItems.length > 0) {
+          const panelY = 588;
+          ctx.fillStyle = 'rgba(15, 15, 20, 0.9)';
+          ctx.beginPath();
+          ctx.roundRect(22, panelY, 496, 110, 20);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          const slotW = 472 / railItems.length;
+          for (let i = 0; i < railItems.length; i++) {
+            const entry = railItems[i];
+            const cx = 34 + i * slotW + slotW / 2;
+
+            ctx.fillStyle = '#F6F3EE';
+            ctx.beginPath();
+            ctx.roundRect(cx - 28, panelY + 12, 56, 56, 12);
+            ctx.fill();
+
+            try {
+              const pImg = await loadImageElement(entry.item.image);
+              ctx.drawImage(pImg, cx - 24, panelY + 16, 48, 48);
+            } catch (e) {}
+
+            ctx.fillStyle = '#F4F4F5';
+            ctx.font = '600 10px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            const shortName = entry.item.nome.length > 13 ? entry.item.nome.slice(0, 12) + '…' : entry.item.nome;
+            ctx.fillText(shortName, cx, panelY + 84);
+          }
+        }
+
+        return canvas.toDataURL('image/jpeg', 0.85);
+      }
+
+      async function generateTryOnWithOpenAI(selectedEntries, apiKey) {
+        const pieceSummary = selectedEntries
+          .map(({ slot, item }) => `${slot}: ${item.nome} (${item.cor}, ${item.tecido})`)
+          .join('; ');
+
+        let stylistNote = '';
+        try {
+          const noteRes = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+              model: 'gpt-4o-mini',
+              response_format: { type: 'json_object' },
+              temperature: 0.5,
+              messages: [
+                {
+                  role: 'user',
+                  content: `Escreva 1 frase curta em português sobre a harmonia visual deste look (${pieceSummary}) para ${quizState.evento} (${quizState.humor}). Retorne JSON {"nota":"..."}.`
+                }
+              ]
+            })
+          });
+          const noteJson = await noteRes.json();
+          if (noteJson.choices?.[0]?.message?.content) {
+            stylistNote = JSON.parse(noteJson.choices[0].message.content).nota || '';
+          }
+        } catch (e) {}
+
+        const imgRes = await fetch('https://api.openai.com/v1/images/generations', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: 'gpt-image-1-mini',
+            prompt: `Editorial fashion lookbook preview featuring: ${pieceSummary}. Mood: ${quizState.humor}, occasion: ${quizState.evento}.`,
+            size: '1024x1024'
+          })
+        });
+
+        const imgJson = await imgRes.json();
+        if (imgJson.error) throw new Error(imgJson.error.message || 'Falha na geração de imagem');
+
+        const first = imgJson.data?.[0];
+        if (first?.b64_json) {
+          return { imageUrl: `data:image/png;base64,${first.b64_json}`, stylistNote };
+        }
+        if (first?.url) {
+          return { imageUrl: first.url, stylistNote };
+        }
+        throw new Error('Sem imagem retornada');
+      }
+
+      window.triggerTryOn = async function (forceRefresh = false) {
+        const selectedEntries = getSelectedLookPieces();
+        if (!selectedEntries.length) {
+          showToast('Nenhum item selecionado neste look.', 'amber');
+          return;
+        }
+
+        if (currentTryOnImage && !forceRefresh) {
+          window.setTryOnPreviewMode('body');
+          return;
+        }
+
+        const loadingBox = document.getElementById('tryon-loading');
+        const loadingLabel = document.getElementById('tryon-loading-label');
+        const resultBox = document.getElementById('tryon-result-box');
+        const tryOnBtn = document.getElementById('btn-try-on');
+
+        resultBox.classList.add('hidden');
+        tryOnBtn.classList.add('hidden');
+        loadingBox.classList.remove('hidden');
+
+        const apiKey = getOpenAIKey();
+        let generatedUrl = '';
+        let usedOpenAI = false;
+        let extraNote = '';
+
+        if (apiKey) {
+          try {
+            loadingLabel.textContent = 'Consultando OpenAI para montar a prévia...';
+            const aiOut = await generateTryOnWithOpenAI(selectedEntries, apiKey);
+            generatedUrl = aiOut.imageUrl;
+            extraNote = aiOut.stylistNote || '';
+            usedOpenAI = true;
+          } catch (err) {
+            loadingLabel.textContent = 'Montando composição visual no Canvas...';
+            generatedUrl = await buildSimulatedTryOnCanvas(selectedEntries);
+          }
+        } else {
+          loadingLabel.textContent = userBodyPhoto
+            ? 'Montando composição sobre sua foto base...'
+            : 'Montando composição de demonstração...';
+          await new Promise(r => setTimeout(r, 380));
+          generatedUrl = await buildSimulatedTryOnCanvas(selectedEntries);
+        }
+
+        currentTryOnImage = generatedUrl;
+        const imgEl = document.getElementById('tryon-result-image');
+        imgEl.onerror = async () => {
+          const fallbackUrl = await buildSimulatedTryOnCanvas(selectedEntries);
+          currentTryOnImage = fallbackUrl;
+          imgEl.src = fallbackUrl;
+          document.getElementById('tryon-source-badge').textContent = userBodyPhoto
+            ? '🖼️ Prévia Local com sua Foto Base'
+            : '🖼️ Prévia de Demonstração';
+        };
+        imgEl.src = currentTryOnImage;
+
+        const badge = document.getElementById('tryon-source-badge');
+        const caption = document.getElementById('tryon-caption');
+
+        if (usedOpenAI) {
+          badge.textContent = '✨ Gerado com OpenAI';
+          caption.textContent = extraNote || 'Prévia gerada com a API OpenAI a partir das peças selecionadas deste look.';
+        } else if (userBodyPhoto) {
+          badge.textContent = '🖼️ Prévia Local com sua Foto Base';
+          caption.textContent = 'Composição montada sobre a sua foto base salva nas configurações.';
+        } else {
+          badge.textContent = '🖼️ Prévia de Demonstração';
+          caption.textContent = 'Silhueta de demonstração com as peças do look. Salve sua foto base em Configurações (⚙️) para usá-la.';
+        }
+
+        loadingBox.classList.add('hidden');
+        document.getElementById('tryon-view-switcher').classList.remove('hidden');
+        document.getElementById('tryon-view-switcher').classList.add('flex');
+        document.getElementById('btn-try-on-label').textContent = 'Regerar no meu corpo';
+        tryOnBtn.classList.remove('hidden');
+
+        window.setTryOnPreviewMode('body');
+        showToast(usedOpenAI ? '👗 Prévia gerada com OpenAI!' : '🖼️ Prévia do provador pronta!');
+      };
+
+      // =====================================================================
+      // 11. HISTORY & TRAVEL CAPSULE
+      // =====================================================================
+      window.saveCurrentLook = function () {
+        if (!currentLook) return;
+        const pieceIds = Object.values(currentLook.slots).filter(Boolean);
+        const todayStr = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+
+        lookHistory.unshift({
+          id: 'hist_' + Date.now(),
+          date: todayStr,
+          titulo: currentLook.titulo,
+          evento: quizState.evento,
+          humor: quizState.humor,
+          clima: currentWeather.short,
+          pieceIds
+        });
+
+        safeSetStorage('closetai_v4_history', JSON.stringify(lookHistory));
+        renderHistory();
+        showToast('❤️ Look salvo no Histórico!');
+        window.switchView('history');
+      };
+
+      window.deleteHistoryEntry = function (id) {
+        lookHistory = lookHistory.filter(h => h.id !== id);
+        safeSetStorage('closetai_v4_history', JSON.stringify(lookHistory));
+        renderHistory();
+        showToast('Registro removido.');
+      };
+
+      function renderHistory() {
+        const list = document.getElementById('history-list');
+        if (!list) return;
+
+        if (!lookHistory.length) {
+          list.innerHTML = `
+            <div class="glass-card-dark rounded-3xl p-8 text-center space-y-2">
+              <div class="text-3xl">📅</div>
+              <p class="text-xs font-semibold text-zinc-200">Nenhum look usado registrado ainda</p>
+              <p class="text-[11px] text-zinc-400">Monte um look e toque em "❤️ Vou Usar Hoje" para registrar aqui.</p>
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = lookHistory.map(entry => {
+          const thumbs = entry.pieceIds
+            .map(id => wardrobe.find(w => w.id === id))
+            .filter(Boolean)
+            .map(item => `
+              <div class="w-14 h-14 shrink-0 bg-[#F6F3EE] rounded-xl p-1.5 border border-white/15 flex items-center justify-center" title="${item.nome}">
+                <img src="${item.image}" alt="${item.nome}" class="max-h-full max-w-full object-contain" />
+              </div>
+            `).join('');
+
+          return `
+            <div class="glass-card-dark p-4 rounded-3xl space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="text-xs font-bold text-white">${entry.titulo}</h4>
+                  <p class="text-[11px] text-zinc-400 mt-0.5">${entry.evento} • ${entry.humor}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-[10px] font-bold bg-white/10 text-amber-200 px-2.5 py-1 rounded-full">${entry.date}</span>
+                  <button type="button" onclick="window.deleteHistoryEntry('${entry.id}')" class="text-zinc-400 hover:text-red-400 text-xs px-1">✕</button>
+                </div>
+              </div>
+              <div class="flex gap-2 overflow-x-auto hide-scrollbar pt-1">
+                ${thumbs}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.generateTravelCapsule = function () {
+        const available = wardrobe.filter(i => !i.inLaundry);
+        if (available.length < 6) {
+          showToast('Tenha pelo menos 6 peças limpas para gerar uma mala cápsula.', 'amber');
+          return;
+        }
+
+        const tops = available.filter(i => i.categoria === 'parte_cima').slice(0, 2);
+        const bottoms = available.filter(i => i.categoria === 'parte_baixo').slice(0, 2);
+        const layer = available.filter(i => i.categoria === 'terceira_peca').slice(0, 1);
+        const shoe = available.filter(i => i.categoria === 'calcado').slice(0, 1);
+
+        let capsule = [...tops, ...bottoms, ...layer, ...shoe];
+        if (capsule.length < 6) {
+          const usedIds = new Set(capsule.map(i => i.id));
+          const extras = available.filter(i => !usedIds.has(i.id)).slice(0, 6 - capsule.length);
+          capsule = [...capsule, ...extras];
+        }
+
+        const resultBox = document.getElementById('capsule-result');
+        const grid = document.getElementById('capsule-grid');
+        const tip = document.getElementById('capsule-tip');
+
+        grid.innerHTML = capsule.map(item => `
+          <div class="bg-[#F6F3EE] rounded-xl p-2 flex flex-col items-center text-center">
+            <img src="${item.image}" alt="${item.nome}" class="h-14 object-contain" />
+            <span class="text-[10px] font-bold text-stone-900 line-clamp-1 mt-1">${item.nome}</span>
+          </div>
+        `).join('');
+
+        tip.textContent = `💡 Com essas ${capsule.length} peças coordenáveis, você monta até 8 combinações para 3 dias ocupando pouco espaço na mala.`;
+        resultBox.classList.remove('hidden');
+        showToast('🧳 Mala cápsula de 6 peças gerada!');
+      };
+
+      // =====================================================================
+      // 11.1 INTIMATE PERSONAL STYLIST CHAT (OPENAI + CONTEXTUAL LOCAL FALLBACK)
+      // =====================================================================
+      function buildInitialChatWelcome() {
+        const nome = (userName || '').trim();
+        const saudacao = nome ? `Oi, ${nome}!` : 'Oi, linda!';
+        const lookContext = currentLook
+          ? ` Vi que estamos de olho no look "${currentLook.titulo}".`
+          : ` Estou de olho no seu armário (${wardrobe.filter(i => !i.inLaundry).length} peças disponíveis) e no clima (${currentWeather.short}).`;
+
+        return `${saudacao} Sou a Maya, sua Personal Stylist aqui no ClosetAI.${lookContext} Pode falar comigo como fala com uma amiga que entende de moda: o que você quer ajustar, testar ou questionar hoje?`;
+      }
+
+      function renderChatMessages() {
+        const container = document.getElementById('stylist-chat-messages');
+        const subtitle = document.getElementById('chat-context-subtitle');
+        if (!container) return;
+
+        if (!chatMessages.length) {
+          chatMessages.push({
+            role: 'assistant',
+            text: buildInitialChatWelcome(),
+            time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+          });
+        }
+
+        if (subtitle) {
+          const nome = (userName || '').trim();
+          const tagNome = nome ? `Com ${nome} • ` : '';
+          subtitle.textContent = `${tagNome}${currentWeather.short} • ${quizState.humor}`;
+        }
+
+        container.innerHTML = chatMessages.map(msg => {
+          const isUser = msg.role === 'user';
+          return `
+            <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+              <div class="${isUser
+                ? 'bg-gradient-to-r from-amber-500/85 to-orange-600/85 text-white rounded-2xl rounded-br-sm'
+                : 'bg-white/[0.07] border border-white/10 text-zinc-100 rounded-2xl rounded-bl-sm'} max-w-[84%] px-3.5 py-2.5 space-y-1 shadow">
+                <p class="text-xs leading-relaxed whitespace-pre-line">${msg.text}</p>
+                <span class="block text-[9px] opacity-65 text-right">${msg.time || ''}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function buildContextualStylistReply(userText) {
+        const nome = (userName || '').trim();
+        const prefix = nome ? `${nome}, ` : '';
+        const q = userText.toLowerCase();
+        const available = wardrobe.filter(i => !i.inLaundry);
+
+        const currentPieces = currentLook && currentLook.slots
+          ? Object.values(currentLook.slots)
+              .filter(Boolean)
+              .map(id => wardrobe.find(w => w.id === id))
+              .filter(Boolean)
+          : [];
+
+        const pieceNames = currentPieces.map(p => p.nome).join(', ');
+        const layerPiece = available.find(i => i.categoria === 'terceira_peca');
+        const flatShoe = available.find(i => i.categoria === 'calcado' && i.salto === false);
+        const heelShoe = available.find(i => i.categoria === 'calcado' && i.salto === true);
+
+        if (q.includes('confort') || q.includes('barriga') || q.includes('apert')) {
+          const shoeHint = flatShoe ? ` Trocar para o "${flatShoe.nome}" também ajuda muito no bem-estar.` : '';
+          return `${prefix}se o seu foco hoje é sentir-se leve e sem apertos, eu priorizaria modelagens fluidas ou de cintura macia — como linho, viscose ou alfaiataria mais solta.${shoeHint} Você não precisa abrir mão de parecer arrumada para ficar confortável.`;
+        }
+
+        if (q.includes('clima') || q.includes('frio') || q.includes('calor') || q.includes('chuva')) {
+          const layerHint = layerPiece ? ` Ter "${layerPiece.nome}" por perto salva o dia se a temperatura virar.` : '';
+          return `${prefix}para o cenário de agora (${currentWeather.label}), o segredo é inteligência de camadas e tecidos certos.${layerHint} Se precisar, a gente ajusta o look antes de sair de casa.`;
+        }
+
+        if (q.includes('sapato') || q.includes('salto') || q.includes('tênis') || q.includes('tenis')) {
+          const optA = flatShoe ? `"${flatShoe.nome}"` : 'um calçado baixo';
+          const optB = heelShoe ? `"${heelShoe.nome}"` : 'um salto bloco';
+          return `${prefix}o calçado muda totalmente a intenção do visual: ${optA} traz frescor e praticidade, enquanto ${optB} alonga e deixa tudo mais sofisticado para ${quizState.evento.toLowerCase()}. Qual energia você quer passar hoje?`;
+        }
+
+        if (q.includes('look') || q.includes('combin') || q.includes('peça') || q.includes('peca')) {
+          if (pieceNames) {
+            return `${prefix}no look atual (${pieceNames}), o equilíbrio está em coordenar proporção e clima para ${quizState.evento.toLowerCase()}. Se quiser mudar apenas um ponto — tipo deixar mais casual ou mais marcante — me diz qual peça você quer mexer que a gente testa juntas!`;
+          }
+          return `${prefix}você tem ${available.length} peças disponíveis no armário agora. Me conta qual peça está te chamando atenção hoje ou clique em "Montar Look Agora" que eu já monto uma base visual para a gente lapidar juntas.`;
+        }
+
+        return `${prefix}adoro pensar nisso com você! Considerando o clima (${currentWeather.short}), seu mood "${quizState.humor.toLowerCase()}" e a ocasião "${quizState.evento.toLowerCase()}", o mais importante é você se sentir segura e autêntica. Quer que eu sugira uma variação de look ou ajuste alguma peça específica?`;
+      }
+
+      async function askOpenAIStylistChat(userText, apiKey) {
+        const availableSummary = wardrobe
+          .filter(i => !i.inLaundry)
+          .slice(0, 20)
+          .map(({ nome, categoria, cor, tecido }) => ({ nome, categoria, cor, tecido }));
+
+        const currentLookSummary = currentLook
+          ? {
+              titulo: currentLook.titulo,
+              pecas: Object.values(currentLook.slots || {})
+                .filter(Boolean)
+                .map(id => wardrobe.find(w => w.id === id)?.nome)
+                .filter(Boolean)
+            }
+          : null;
+
+        const systemPrompt = `Você é a Maya, uma Personal Stylist íntima, empática, cúmplice, elegante e acolhedora no app ClosetAI.
+Fale em português natural e carinhoso, como uma consultora de confiança que conversa de perto com a usuária.
+${userName ? `O nome da usuária é "${userName}". Chame-a pelo nome de forma natural quando fizer sentido, sem exageros.` : 'Trate a usuária com carinho e proximidade.'}
+Contexto atual:
+- Clima: ${currentWeather.label}
+- Quiz atual: evento="${quizState.evento}", humor="${quizState.humor}", conforto/corpo="${quizState.corpo}"
+- Look atual montado: ${currentLookSummary ? JSON.stringify(currentLookSummary) : 'Nenhum look aberto no momento'}
+- Parte do guarda-roupa disponível: ${JSON.stringify(availableSummary)}
+
+Dê respostas práticas, envolventes e diretas (até 4 frases), sugerindo ajustes de styling, combinações com o guarda-roupa e fazendo perguntas leves para ajudar na decisão.`;
+
+        const historyPayload = chatMessages.slice(-8).map(m => ({
+          role: m.role === 'user' ? 'user' : 'assistant',
+          content: m.text
+        }));
+
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            temperature: 0.75,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              ...historyPayload,
+              { role: 'user', content: userText }
+            ]
+          })
+        });
+
+        const json = await res.json();
+        if (json.error) throw new Error(json.error.message || 'Erro OpenAI');
+        const reply = json.choices?.[0]?.message?.content?.trim();
+        if (!reply) throw new Error('Resposta vazia');
+        return reply;
+      }
+
+      window.openStylistChat = function (prefillText = '') {
+        const drawer = document.getElementById('stylist-chat-drawer');
+        if (!drawer) return;
+        renderChatMessages();
+        drawer.classList.remove('hidden');
+
+        const input = document.getElementById('stylist-chat-input');
+        if (input) {
+          if (prefillText) input.value = prefillText;
+          setTimeout(() => input.focus(), 120);
+        }
+      };
+
+      window.closeStylistChat = function () {
+        const drawer = document.getElementById('stylist-chat-drawer');
+        if (drawer) drawer.classList.add('hidden');
+      };
+
+      async function dispatchChatMessage(rawText) {
+        const text = (rawText || '').trim();
+        if (!text) return;
+
+        const nowTime = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        chatMessages.push({ role: 'user', text, time: nowTime });
+        renderChatMessages();
+
+        const typingEl = document.getElementById('stylist-chat-typing');
+        if (typingEl) typingEl.classList.remove('hidden');
+
+        let replyText = '';
+        const apiKey = getOpenAIKey();
+
+        if (apiKey) {
+          try {
+            replyText = await askOpenAIStylistChat(text, apiKey);
+          } catch (err) {
+            replyText = buildContextualStylistReply(text);
+          }
+        } else {
+          await new Promise(r => setTimeout(r, 320));
+          replyText = buildContextualStylistReply(text);
+        }
+
+        if (typingEl) typingEl.classList.add('hidden');
+        chatMessages.push({
+          role: 'assistant',
+          text: replyText,
+          time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+        });
+        renderChatMessages();
+      }
+
+      window.handleChatSubmit = function (event) {
+        event.preventDefault();
+        const input = document.getElementById('stylist-chat-input');
+        if (!input) return;
+        const val = input.value;
+        input.value = '';
+        dispatchChatMessage(val);
+      };
+
+      window.sendQuickChatPrompt = function (promptText) {
+        window.openStylistChat('');
+        dispatchChatMessage(promptText);
+      };
+
+      // =====================================================================
+      // 12. INITIALIZATION
+      // =====================================================================
+      function initApp() {
+        try {
+          const savedName = localStorage.getItem('closetai_user_name');
+          if (savedName) userName = savedName;
+
+          const savedWardrobe = localStorage.getItem('closetai_v4_wardrobe');
+          if (savedWardrobe) {
+            wardrobe = JSON.parse(savedWardrobe);
+          } else {
+            wardrobe = JSON.parse(JSON.stringify(DEFAULT_WARDROBE));
+            safeSetStorage('closetai_v4_wardrobe', JSON.stringify(wardrobe));
+          }
+
+          const savedHistory = localStorage.getItem('closetai_v4_history');
+          if (savedHistory) lookHistory = JSON.parse(savedHistory);
+
+          const savedBody = localStorage.getItem('closetai_user_body_photo');
+          if (savedBody) userBodyPhoto = savedBody;
+
+          const savedBgToggle = localStorage.getItem('closetai_bg_removal');
+          if (savedBgToggle !== null) bgRemovalEnabled = savedBgToggle === '1';
+        } catch (e) {
+          wardrobe = JSON.parse(JSON.stringify(DEFAULT_WARDROBE));
+        }
+
+        renderPersonalizedGreeting();
+        updateApiBadge();
+        renderBodyPhotoUI();
+        renderWardrobe();
+        renderHistory();
+        updateStorageMonitor();
+        window.switchView('home');
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
